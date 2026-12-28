@@ -1,0 +1,451 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ShieldCheck, Plus, CheckCircle, Archive, MessageSquare, History, Edit3 } from 'lucide-react';
+import { api } from '../api';
+import { useApp } from '../context/AppContext';
+
+const EMPTY_SCHEME = {
+  name: '',
+  summary: '',
+  benefit_summary: '',
+  benefit_type: 'Cash Transfer',
+  category: 'Social Welfare',
+  audiences: ['family'],
+  states: ['All India'],
+  eligibility_text: '',
+  eligibility_rules: [],
+  required_documents: ['aadhaar', 'bank_passbook'],
+  application_steps: ['Check eligibility on official portal.', 'Submit application with documents.'],
+  official_apply_url: 'https://www.myscheme.gov.in/',
+  official_source_url: 'https://www.myscheme.gov.in/',
+  deadline: '',
+  deadline_verified: false,
+  last_checked_date: '2026-12-28',
+  review_status: 'in_review',
+  verification_notes: '',
+  version: '1.0',
+  translations: { hi: { name: '', summary: '' }, mr: { name: '', summary: '' } },
+  machine_translated_flags: { hi: false, mr: false },
+};
+
+export default function AdminPage() {
+  const { user } = useApp();
+  const [tab, setTab] = useState('dashboard'); // dashboard | schemes | feedback | users | audit
+  const [dashboard, setDashboard] = useState(null);
+  const [schemes, setSchemes] = useState([]);
+  const [feedback, setFeedback] = useState([]);
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [adminUsers, setAdminUsers] = useState([]);
+  const [editing, setEditing] = useState(null);
+  const [previewMode, setPreviewMode] = useState(false);
+  const [isNew, setIsNew] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  const loadAll = async () => {
+    try {
+      const [d, s, f, a] = await Promise.all([
+        api.adminDashboard(),
+        api.adminSchemes(),
+        api.adminFeedback(),
+        api.adminAuditLogs(),
+      ]);
+      setDashboard(d);
+      setSchemes(s.schemes || []);
+      setFeedback(f.reports || []);
+      setAuditLogs(a.logs || []);
+      if (user?.role === 'admin') {
+        const u = await api.adminUsers();
+        setAdminUsers(u.users || []);
+      }
+    } catch (e) {
+      setErr(e.message);
+    }
+  };
+
+  useEffect(() => {
+    if (user && (user.role === 'admin' || user.role === 'reviewer')) {
+      loadAll();
+    }
+  }, [user]);
+
+  if (!user || (user.role !== 'admin' && user.role !== 'reviewer')) {
+    return (
+      <div className="container">
+        <div className="banner banner-error">
+          Access restricted. Please <Link to="/profile">sign in</Link> with an Admin or Reviewer account to access this area.
+        </div>
+      </div>
+    );
+  }
+
+  const handleSaveScheme = async (e) => {
+    e.preventDefault();
+    setErr('');
+    setMsg('');
+    try {
+      if (isNew) {
+        await api.adminCreateScheme(editing);
+        setMsg('Scheme created and added to review queue.');
+      } else {
+        await api.adminUpdateScheme(editing.id, editing);
+        setMsg(`Scheme "${editing.name}" updated.`);
+      }
+      setEditing(null);
+      setIsNew(false);
+      await loadAll();
+    } catch (error) {
+      setErr(error.message);
+    }
+  };
+
+  const handlePublish = async (id) => {
+    setErr('');
+    try {
+      await api.adminPublishScheme(id);
+      setMsg(`Scheme ${id} published.`);
+      await loadAll();
+    } catch (error) {
+      setErr(error.message);
+    }
+  };
+
+  const handleArchive = async (id) => {
+    setErr('');
+    try {
+      await api.adminArchiveScheme(id);
+      setMsg(`Scheme ${id} archived.`);
+      await loadAll();
+    } catch (error) {
+      setErr(error.message);
+    }
+  };
+
+  const handleResolveFeedback = async (id, status) => {
+    await api.adminUpdateFeedback(id, { status });
+    await loadAll();
+  };
+
+  return (
+    <div className="container">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+        <div>
+          <h1 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ShieldCheck size={24} color="var(--primary)" /> Admin & Content Manager
+          </h1>
+          <div style={{ color: 'var(--text-muted)' }}>
+            Signed in as <strong>{user.name}</strong> ({user.role.toUpperCase()})
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => {
+            setEditing({ ...EMPTY_SCHEME });
+            setIsNew(true);
+            setTab('schemes');
+          }}
+        >
+          <Plus size={16} /> New Scheme
+        </button>
+      </div>
+
+      {err && <div className="banner banner-error">{err}</div>}
+      {msg && <div className="banner banner-success">{msg}</div>}
+
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+        <button type="button" className={`btn btn-sm ${tab === 'dashboard' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('dashboard')}>Dashboard</button>
+        <button type="button" className={`btn btn-sm ${tab === 'schemes' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('schemes')}>Scheme Manager ({schemes.length})</button>
+        <button type="button" className={`btn btn-sm ${tab === 'feedback' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('feedback')}>
+          <MessageSquare size={15} /> User Feedback ({feedback.filter((f) => f.status === 'open').length})
+        </button>
+        <button type="button" className={`btn btn-sm ${tab === 'audit' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('audit')}>
+          <History size={15} /> Audit Log
+        </button>
+        {user.role === 'admin' && (
+          <button type="button" className={`btn btn-sm ${tab === 'users' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('users')}>
+            Users &amp; Roles ({adminUsers.length})
+          </button>
+        )}
+      </div>
+
+      {tab === 'dashboard' && dashboard && (
+        <div>
+          <div className="grid-3" style={{ marginBottom: 18 }}>
+            <div className="card">
+              <div style={{ color: 'var(--text-muted)' }}>Published Schemes</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{dashboard.counts.published}</div>
+            </div>
+            <div className="card">
+              <div style={{ color: 'var(--text-muted)' }}>Review Queue</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{dashboard.counts.needs_review}</div>
+            </div>
+            <div className="card">
+              <div style={{ color: 'var(--text-muted)' }}>Open User Reports</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{dashboard.counts.open_feedback}</div>
+            </div>
+          </div>
+
+          <div className="card">
+            <h2 style={{ marginTop: 0 }}>Items Needing Review</h2>
+            {dashboard.needs_review_schemes.length === 0 ? (
+              <p style={{ color: 'var(--text-muted)', margin: 0 }}>All schemes are currently reviewed and published.</p>
+            ) : (
+              dashboard.needs_review_schemes.map((s) => (
+                <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
+                  <div>
+                    <strong>{s.name}</strong> <span className="badge badge-warning">{s.review_status}</span>
+                  </div>
+                  {user.role === 'admin' && (
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => handlePublish(s.id)}>
+                      Publish
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === 'schemes' && (
+        <div>
+          {editing ? (
+            <form onSubmit={handleSaveScheme} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <h2 style={{ marginTop: 0 }}>{isNew ? 'Create New Scheme' : `Edit: ${editing.name}`}</h2>
+              <div className="grid-2">
+                <div>
+                  <label className="field-label">Scheme Name</label>
+                  <input className="input" required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+                </div>
+                <div>
+                  <label className="field-label">Category</label>
+                  <input className="input" required value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} />
+                </div>
+                <div>
+                  <label className="field-label">Benefit Summary</label>
+                  <input className="input" required value={editing.benefit_summary} onChange={(e) => setEditing({ ...editing, benefit_summary: e.target.value })} />
+                </div>
+                <div>
+                  <label className="field-label">Benefit Type</label>
+                  <input className="input" required value={editing.benefit_type} onChange={(e) => setEditing({ ...editing, benefit_type: e.target.value })} />
+                </div>
+                <div>
+                  <label className="field-label">Official Apply URL</label>
+                  <input className="input" required value={editing.official_apply_url} onChange={(e) => setEditing({ ...editing, official_apply_url: e.target.value })} />
+                </div>
+                <div>
+                  <label className="field-label">Official Source URL</label>
+                  <input className="input" required value={editing.official_source_url} onChange={(e) => setEditing({ ...editing, official_source_url: e.target.value })} />
+                </div>
+                <div>
+                  <label className="field-label">Last Checked Date</label>
+                  <input className="input" required value={editing.last_checked_date} onChange={(e) => setEditing({ ...editing, last_checked_date: e.target.value })} />
+                </div>
+                <div>
+                  <label className="field-label">Review Status</label>
+                  <select className="select" value={editing.review_status} onChange={(e) => setEditing({ ...editing, review_status: e.target.value })}>
+                    <option value="draft">Draft</option>
+                    <option value="in_review">In Review</option>
+                    {user.role === 'admin' && <option value="published">Published</option>}
+                    {user.role === 'admin' && <option value="archived">Archived</option>}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="field-label">Plain-Language Summary</label>
+                <textarea className="textarea" required value={editing.summary} onChange={(e) => setEditing({ ...editing, summary: e.target.value })} />
+              </div>
+
+              <div>
+                <label className="field-label">Eligibility Guidance Text</label>
+                <textarea className="textarea" value={editing.eligibility_text} onChange={(e) => setEditing({ ...editing, eligibility_text: e.target.value })} />
+              </div>
+
+              <div>
+                <label className="field-label">Verification Notes</label>
+                <input className="input" value={editing.verification_notes || ''} onChange={(e) => setEditing({ ...editing, verification_notes: e.target.value })} />
+              </div>
+
+              <div className="grid-2">
+                <div>
+                  <label className="field-label">Hindi Name Translation</label>
+                  <input
+                    className="input"
+                    value={editing.translations?.hi?.name || ''}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        translations: { ...editing.translations, hi: { ...(editing.translations?.hi || {}), name: e.target.value } },
+                      })
+                    }
+                  />
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: '0.88rem' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editing.machine_translated_flags?.hi)}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          machine_translated_flags: { ...(editing.machine_translated_flags || {}), hi: e.target.checked },
+                        })
+                      }
+                    />
+                    Flag Hindi as machine-translated (needs human review)
+                  </label>
+                </div>
+                <div>
+                  <label className="field-label">Marathi Name Translation</label>
+                  <input
+                    className="input"
+                    value={editing.translations?.mr?.name || ''}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        translations: { ...editing.translations, mr: { ...(editing.translations?.mr || {}), name: e.target.value } },
+                      })
+                    }
+                  />
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: '0.88rem' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editing.machine_translated_flags?.mr)}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          machine_translated_flags: { ...(editing.machine_translated_flags || {}), mr: e.target.checked },
+                        })
+                      }
+                    />
+                    Flag Marathi as machine-translated (needs human review)
+                  </label>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="submit" className="btn btn-primary">Save Scheme</button>
+                <button type="button" className="btn btn-secondary" onClick={() => setPreviewMode(!previewMode)}>
+                  {previewMode ? 'Hide Preview' : 'Preview Draft'}
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => { setEditing(null); setIsNew(false); setPreviewMode(false); }}>Cancel</button>
+              </div>
+
+              {previewMode && (
+                <div className="card" style={{ background: 'var(--surface-alt)', marginTop: 10 }}>
+                  <div className="badge badge-warning" style={{ marginBottom: 6 }}>PREVIEW (Not Published Yet)</div>
+                  <h3 style={{ margin: '4px 0' }}>{editing.name || 'Untitled Scheme'}</h3>
+                  <p style={{ margin: '4px 0' }}>{editing.summary}</p>
+                  <p style={{ margin: '4px 0', fontWeight: 600 }}>Benefit: {editing.benefit_summary}</p>
+                  <p style={{ margin: '4px 0', fontSize: '0.9rem' }}>
+                    Source: {editing.official_source_url} · Last checked: {editing.last_checked_date}
+                  </p>
+                </div>
+              )}
+            </form>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {schemes.map((s) => (
+                <div key={s.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <div style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+                      <span className={`badge ${s.review_status === 'published' ? 'badge-success' : 'badge-warning'}`}>{s.review_status}</span>
+                      <span className="badge badge-neutral">Checked: {s.last_checked_date}</span>
+                    </div>
+                    <strong>{s.name_en || s.name}</strong>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setEditing(s); setIsNew(false); }}>
+                      <Edit3 size={15} /> Edit
+                    </button>
+                    {user.role === 'admin' && s.review_status !== 'published' && (
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => handlePublish(s.id)}>
+                        <CheckCircle size={15} /> Publish
+                      </button>
+                    )}
+                    {user.role === 'admin' && s.review_status !== 'archived' && (
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleArchive(s.id)}>
+                        <Archive size={15} /> Archive
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'feedback' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {feedback.length === 0 ? (
+            <div className="card"><p style={{ margin: 0 }}>No user feedback reports yet.</p></div>
+          ) : (
+            feedback.map((f) => (
+              <div key={f.id} className="card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                  <div>
+                    <span className={`badge ${f.status === 'open' ? 'badge-warning' : 'badge-success'}`}>{f.status}</span>{' '}
+                    <strong>{f.issue_type}</strong> {f.scheme_id ? `on ${f.scheme_id}` : ''}
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    {f.status === 'open' && (
+                      <>
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => handleResolveFeedback(f.id, 'resolved')}>Mark Resolved</button>
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleResolveFeedback(f.id, 'dismissed')}>Dismiss</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <p style={{ marginBottom: 0 }}>{f.description}</p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {tab === 'users' && user.role === 'admin' && (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>User Roles &amp; Approvals</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {adminUsers.map((u) => (
+              <div key={u.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid var(--border)', flexWrap: 'wrap', gap: 8 }}>
+                <div>
+                  <strong>{u.name}</strong> ({u.email || u.phone})
+                </div>
+                <select
+                  className="select"
+                  style={{ width: 'auto', minHeight: 36 }}
+                  value={u.role}
+                  onChange={async (e) => {
+                    await api.adminUpdateUserRole(u.id, e.target.value);
+                    await loadAll();
+                  }}
+                >
+                  <option value="applicant">Citizen / Applicant</option>
+                  <option value="guardian">Parent / Guardian</option>
+                  <option value="csc_operator">CSC Operator</option>
+                  <option value="reviewer">Reviewer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'audit' && (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Administrative Audit Log</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {auditLogs.map((l) => (
+              <div key={l.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: '0.92rem' }}>
+                <strong>{l.action}</strong> on <code>{l.target_type}:{l.target_id}</code> by {l.actor_name} ({l.actor_role}) — {l.details}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

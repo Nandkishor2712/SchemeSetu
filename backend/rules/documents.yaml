@@ -1,0 +1,120 @@
+version: "1.0"
+last_updated: "2026-12-15"
+documents:
+  aadhaar:
+    id: aadhaar
+    name: "Aadhaar Card"
+    name_hi: "आधार कार्ड"
+    name_mr: "आधार कार्ड"
+    where_to_get: "Nearest Aadhaar Seva Kendra / UIDAI portal"
+    prerequisites: []
+    typical_days: 7
+    description: "Identity and address proof linked with mobile number for OTP verification."
+  ration_or_residence:
+    id: ration_or_residence
+    name: "Domicile / Residence Proof"
+    name_hi: "निवास प्रमाण पत्र / राशन कार्ड"
+    name_mr: "रहिवासी दाखला / रेशन कार्ड"
+    where_to_get: "Tehsil / MahaOnline / State e-District Portal"
+    prerequisites: ["aadhaar"]
+    typical_days: 7
+    description: "Proof of residence in the state."
+  bank_passbook:
+    id: bank_passbook
+    name: "Bank Passbook (DBT / Aadhaar-seeded)"
+    name_hi: "बैंक पासबुक (आधार से लिंक / DBT सक्रिय)"
+    name_mr: "बँक पासबुक (आधार लिंक / DBT सक्रिय)"
+    where_to_get: "Your bank branch or CSC Banking Correspondent"
+    prerequisites: ["aadhaar"]
+    typical_days: 3
+    description: "Active bank account seeded with Aadhaar for Direct Benefit Transfer."
+  income_certificate:
+    id: income_certificate
+    name: "Income Certificate"
+    name_hi: "आय प्रमाण पत्र"
+    name_mr: "उत्पन्नाचा दाखला"
+    where_to_get: "Tehsildar / Revenue Office / State e-District / Aaple Sarkar"
+    prerequisites: ["aadhaar", "ration_or_residence"]
+    typical_days: 7
+    description: "Official annual family income certificate (valid for 6–12 months depending on state)."
+  caste_certificate:
+    id: caste_certificate
+    name: "Caste / Category Certificate"
+    name_hi: "जाति प्रमाण पत्र"
+    name_mr: "जात प्रमाणपत्र"
+    where_to_get: "Sub-Divisional Magistrate / Tehsil / State Portal"
+    prerequisites: ["aadhaar", "ration_or_residence"]
+    typical_days: 15
+    description: "Required for SC/ST/OBC/EWS category schemes or fee waivers."
+  death_certificate:
+    id: death_certificate
+    name: "Spouse Death Certificate"
+    name_hi: "पति/पत्नी का मृत्यु प्रमाण पत्र"
+    name_mr: "पती/पत्नीचे मृत्यू प्रमाणपत्र"
+    where_to_get: "Municipal Corporation / Gram Panchayat Registrar"
+    prerequisites: ["aadhaar"]
+    typical_days: 7
+    description: "Official death certificate issued by local registrar."
+  land_record:
+    id: land_record
+    name: "Land Ownership Record (7/12 / Khatauni / RoR)"
+    name_hi: "भूमि अभिलेख (खतौनी / 7/12 उतारा)"
+    name_mr: "जमिनीचा ७/१२ उतारा"
+    where_to_get: "Revenue Department / State Bhulekh / Mahabhulekh"
+    prerequisites: ["aadhaar"]
+    typical_days: 5
+    description: "Cultivable land record in applicant's or family's name."
+  udid_card:
+    id: udid_card
+    name: "UDID / Disability Certificate (40%+)"
+    name_hi: "दिव्यांगता प्रमाण पत्र / UDID कार्ड (40%+)"
+    name_mr: "दिव्यांग प्रमाणपत्र / UDID कार्ड (40%+)"
+    where_to_get: "District Hospital Medical Board / swavlambancard.gov.in"
+    prerequisites: ["aadhaar"]
+    typical_days: 14
+    description: "Unique Disability ID showing percentage of disability."
+  bonafide_or_marksheet:
+    id: bonafide_or_marksheet
+    name: "School/College Bonafide & Previous Marksheet"
+    name_hi: "संस्था का बोनाफाइड प्रमाण पत्र और पिछली अंकतालिका"
+    name_mr: "शाळा/महाविद्यालयाचे बोनाफाईड आणि मागील गुणपत्रिका"
+    where_to_get: "Your school or college administration office"
+    prerequisites: ["aadhaar"]
+    typical_days: 2
+    description: "Proof of current enrollment and previous exam pass status."
+  eshram_or_work_proof:
+    id: eshram_or_work_proof
+    name: "Worker / e-Shram Registration or Work Proof"
+    name_hi: "ई-श्रम कार्ड / श्रमिक पंजीकरण"
+    name_mr: "ई-श्रम कार्ड / कामगार नोंदणी"
+    where_to_get: "eshram.gov.in or nearest CSC"
+    prerequisites: ["aadhaar", "bank_passbook"]
+    typical_days: 1
+    description: "Registration proof for unorganised or construction workers."
+  udyam_or_business_plan:
+    id: udyam_or_business_plan
+    name: "Business Plan / Udyam Registration"
+    name_hi: "व्यवसाय योजना / उद्यम पंजीकरण"
+    name_mr: "व्यवसाय आराखडा / उद्यम नोंदणी"
+    where_to_get: "udyamregistration.gov.in or District Industries Centre"
+    prerequisites: ["aadhaar", "bank_passbook"]
+    typical_days: 2
+    description: "Simple project summary or micro-enterprise registration."
+  age_proof:
+    id: age_proof
+    name: "Age Proof (Birth Certificate / School LC / Voter ID)"
+    name_hi: "आयु प्रमाण पत्र (जन्म प्रमाण पत्र / मतदाता पहचान पत्र)"
+    name_mr: "वयाचा दाखला (जन्म दाखला / मतदान ओळखपत्र)"
+    where_to_get: "Municipal office / School / Election portal"
+    prerequisites: []
+    typical_days: 5
+    description: "Document confirming date of birth or age."
+  esm_card:
+    id: esm_card
+    name: "Ex-Servicemen (ESM) / Dependent Identity Card"
+    name_hi: "पूर्व सैनिक (ESM) / आश्रित पहचान पत्र"
+    name_mr: "माजी सैनिक (ESM) / अवलंबित ओळखपत्र"
+    where_to_get: "Zilla Sainik Board (ZSB) / ksb.gov.in"
+    prerequisites: ["aadhaar"]
+    typical_days: 10
+    description: "Official service/dependent verification issued via Zilla Sainik Board."

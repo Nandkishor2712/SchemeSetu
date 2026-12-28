@@ -1,0 +1,285 @@
+version: "1.0"
+questions:
+  - field: is_indian
+    order: 1
+    type: boolean
+    label:
+      en: "Are you an Indian citizen / resident?"
+      hi: "क्या आप भारतीय नागरिक / निवासी हैं?"
+      mr: "तुम्ही भारतीय नागरिक / रहिवासी आहात का?"
+    helper:
+      en: "Central and state welfare schemes listed here are for residents of India."
+      hi: "यहाँ दी गई केंद्रीय और राज्य योजनाएं भारत के निवासियों के लिए हैं।"
+      mr: "येथे दिलेल्या केंद्र आणि राज्य योजना भारतातील रहिवाशांसाठी आहेत."
+    options:
+      - value: "yes"
+        label: { en: "Yes, I am Indian", hi: "हाँ, मैं भारतीय हूँ", mr: "होय, मी भारतीय आहे" }
+      - value: "no"
+        label: { en: "No", hi: "नहीं", mr: "नाही" }
+
+  - field: state
+    order: 2
+    type: dropdown
+    show_if: { field: is_indian, not_in: ["no"] }
+    label:
+      en: "Which State or Union Territory of India do you live in?"
+      hi: "आप भारत के किस राज्य या केंद्र शासित प्रदेश में रहते हैं?"
+      mr: "तुम्ही भारतातील कोणत्या राज्यात किंवा केंद्रशासित प्रदेशात राहता?"
+    helper:
+      en: "Select your State or UT from the dropdown so we can include your state's schemes."
+      hi: "ड्रॉपडाउन से अपना राज्य या केंद्र शासित प्रदेश चुनें ताकि आपके राज्य की योजनाएं भी दिखें।"
+      mr: "तुमच्या राज्याच्या योजना दिसण्यासाठी ड्रॉपडाउनमधून तुमचे राज्य किंवा केंद्रशासित प्रदेश निवडा."
+    options:
+      - value: "Andhra Pradesh"
+        label: { en: "Andhra Pradesh", hi: "आंध्र प्रदेश", mr: "आंध्र प्रदेश" }
+      - value: "Arunachal Pradesh"
+        label: { en: "Arunachal Pradesh", hi: "अरुणाचल प्रदेश", mr: "अरुणाचल प्रदेश" }
+      - value: "Assam"
+        label: { en: "Assam", hi: "असम", mr: "आसाम" }
+      - value: "Bihar"
+        label: { en: "Bihar", hi: "बिहार", mr: "बिहार" }
+      - value: "Chhattisgarh"
+        label: { en: "Chhattisgarh", hi: "छत्तीसगढ़", mr: "छत्तीसगड" }
+      - value: "Goa"
+        label: { en: "Goa", hi: "गोवा", mr: "गोवा" }
+      - value: "Gujarat"
+        label: { en: "Gujarat", hi: "गुजरात", mr: "गुजरात" }
+      - value: "Haryana"
+        label: { en: "Haryana", hi: "हरियाणा", mr: "हरियाणा" }
+      - value: "Himachal Pradesh"
+        label: { en: "Himachal Pradesh", hi: "हिमाचल प्रदेश", mr: "हिमाचल प्रदेश" }
+      - value: "Jharkhand"
+        label: { en: "Jharkhand", hi: "झारखंड", mr: "झारखंड" }
+      - value: "Karnataka"
+        label: { en: "Karnataka", hi: "कर्नाटक", mr: "कर्नाटक" }
+      - value: "Kerala"
+        label: { en: "Kerala", hi: "केरल", mr: "केरळ" }
+      - value: "Madhya Pradesh"
+        label: { en: "Madhya Pradesh", hi: "मध्य प्रदेश", mr: "मध्य प्रदेश" }
+      - value: "Maharashtra"
+        label: { en: "Maharashtra", hi: "महाराष्ट्र", mr: "महाराष्ट्र" }
+      - value: "Manipur"
+        label: { en: "Manipur", hi: "मणिपुर", mr: "मणिपूर" }
+      - value: "Meghalaya"
+        label: { en: "Meghalaya", hi: "मेघालय", mr: "मेघालय" }
+      - value: "Mizoram"
+        label: { en: "Mizoram", hi: "मिजोरम", mr: "मिझोरम" }
+      - value: "Nagaland"
+        label: { en: "Nagaland", hi: "नागालैंड", mr: "नागालँड" }
+      - value: "Odisha"
+        label: { en: "Odisha", hi: "ओडिशा", mr: "ओडिशा" }
+      - value: "Punjab"
+        label: { en: "Punjab", hi: "पंजाब", mr: "पंजाब" }
+      - value: "Rajasthan"
+        label: { en: "Rajasthan", hi: "राजस्थान", mr: "राजस्थान" }
+      - value: "Sikkim"
+        label: { en: "Sikkim", hi: "सिक्किम", mr: "सिक्कीम" }
+      - value: "Tamil Nadu"
+        label: { en: "Tamil Nadu", hi: "तमिलनाडु", mr: "तमिळनाडू" }
+      - value: "Telangana"
+        label: { en: "Telangana", hi: "तेलंगाना", mr: "तेलंगणा" }
+      - value: "Tripura"
+        label: { en: "Tripura", hi: "त्रिपुरा", mr: "त्रिपुरा" }
+      - value: "Uttar Pradesh"
+        label: { en: "Uttar Pradesh", hi: "उत्तर प्रदेश", mr: "उत्तर प्रदेश" }
+      - value: "Uttarakhand"
+        label: { en: "Uttarakhand", hi: "उत्तराखंड", mr: "उत्तराखंड" }
+      - value: "West Bengal"
+        label: { en: "West Bengal", hi: "पश्चिम बंगाल", mr: "पश्चिम बंगाल" }
+      - value: "Andaman and Nicobar Islands"
+        label: { en: "Andaman and Nicobar Islands (UT)", hi: "अंडमान और निकोबार द्वीप समूह (UT)", mr: "अंदमान आणि निकोबार बेटे (UT)" }
+      - value: "Chandigarh"
+        label: { en: "Chandigarh (UT)", hi: "चंडीगढ़ (UT)", mr: "चंदीगड (UT)" }
+      - value: "Dadra and Nagar Haveli and Daman and Diu"
+        label: { en: "Dadra & Nagar Haveli and Daman & Diu (UT)", hi: "दादरा और नगर हवेली तथा दमन और दीव (UT)", mr: "दादरा आणि नगर हवेली आणि दमण आणि दीव (UT)" }
+      - value: "Delhi"
+        label: { en: "Delhi (NCT)", hi: "दिल्ली (NCT)", mr: "दिल्ली (NCT)" }
+      - value: "Jammu and Kashmir"
+        label: { en: "Jammu and Kashmir (UT)", hi: "जम्मू और कश्मीर (UT)", mr: "जम्मू आणि काश्मीर (UT)" }
+      - value: "Ladakh"
+        label: { en: "Ladakh (UT)", hi: "लद्दाख (UT)", mr: "लडाख (UT)" }
+      - value: "Lakshadweep"
+        label: { en: "Lakshadweep (UT)", hi: "लक्षद्वीप (UT)", mr: "लक्षद्वीप (UT)" }
+      - value: "Puducherry"
+        label: { en: "Puducherry (UT)", hi: "पुडुचेरी (UT)", mr: "पुद्दुचेरी (UT)" }
+
+  - field: age_group
+    order: 3
+    type: select
+    show_if: { field: is_indian, not_in: ["no"] }
+    label:
+      en: "What is your age group?"
+      hi: "आपकी आयु किस श्रेणी में है?"
+      mr: "तुमचा वयोगट कोणता आहे?"
+    helper:
+      en: "Many pensions, scholarships, and youth schemes depend on age."
+      hi: "कई पेंशन, छात्रवृत्ति और युवा योजनाएं आयु पर निर्भर करती हैं।"
+      mr: "अनेक पेन्शन, शिष्यवृत्ती आणि युवा योजना वयावर आधारित असतात."
+    options:
+      - value: "under_18"
+        label: { en: "Under 18", hi: "18 वर्ष से कम", mr: "१८ वर्षांखालील" }
+      - value: "18_25"
+        label: { en: "18 – 25 years", hi: "18 – 25 वर्ष", mr: "१८ – २५ वर्षे" }
+      - value: "26_40"
+        label: { en: "26 – 40 years", hi: "26 – 40 वर्ष", mr: "२६ – ४० वर्षे" }
+      - value: "41_59"
+        label: { en: "41 – 59 years", hi: "41 – 59 वर्ष", mr: "४१ – ५९ वर्षे" }
+      - value: "60_plus"
+        label: { en: "60 years or older", hi: "60 वर्ष या उससे अधिक", mr: "६० वर्षे किंवा अधिक" }
+
+  - field: occupation
+    order: 4
+    type: select
+    show_if: { field: is_indian, not_in: ["no"] }
+    label:
+      en: "What best describes your main work or situation?"
+      hi: "आपका मुख्य कार्य या स्थिति क्या है?"
+      mr: "तुमचे मुख्य काम किंवा परिस्थिती काय आहे?"
+    helper:
+      en: "Pick the closest option. You can change or skip anytime."
+      hi: "सबसे उपयुक्त विकल्प चुनें। आप इसे कभी भी बदल सकते हैं।"
+      mr: "सर्वात जवळचा पर्याय निवडा. तुम्ही कधीही बदलू शकता."
+    options:
+      - value: "student"
+        label: { en: "Student", hi: "छात्र / छात्रा", mr: "विद्यार्थी / विद्यार्थिनी" }
+      - value: "farmer"
+        label: { en: "Farmer / Agricultural worker", hi: "किसान / कृषि श्रमिक", mr: "शेतकरी / शेतमजूर" }
+      - value: "worker"
+        label: { en: "Daily-wage / Unorganised worker", hi: "दिहाड़ी / असंगठित श्रमिक", mr: "रोजंदारी / असंघटित कामगार" }
+      - value: "entrepreneur"
+        label: { en: "Small business / Self-employed", hi: "छोटा व्यवसाय / स्वरोजगार", mr: "छोटा व्यवसाय / स्वयंरोजगार" }
+      - value: "homemaker_or_retired"
+        label: { en: "Homemaker / Retired / Not currently working", hi: "गृहिणी / सेवानिवृत्त / वर्तमान में कार्यरत नहीं", mr: "गृहिणी / निवृत्त / सध्या कार्यरत नाही" }
+
+  - field: annual_income_band
+    order: 5
+    type: select
+    show_if: { field: is_indian, not_in: ["no"] }
+    label:
+      en: "What is your approximate total family income per year?"
+      hi: "आपके परिवार की अनुमानित वार्षिक आय कितनी है?"
+      mr: "तुमच्या कुटुंबाचे अंदाजे वार्षिक उत्पन्न किती आहे?"
+    helper:
+      en: "An estimate is fine. We do not ask for any documents here."
+      hi: "अनुमानित जानकारी पर्याप्त है। यहाँ कोई दस्तावेज़ नहीं माँगा जाता।"
+      mr: "अंदाजे माहिती पुरेशी आहे. येथे कोणतेही कागदपत्र मागितले जात नाही."
+    options:
+      - value: "below_1l"
+        label: { en: "Below ₹1,00,000", hi: "₹1,00,000 से कम", mr: "₹१,००,००० पेक्षा कमी" }
+      - value: "1l_to_2_5l"
+        label: { en: "₹1,00,000 – ₹2,50,000", hi: "₹1,00,000 – ₹2,50,000", mr: "₹१,००,००० – ₹२,५०,०००" }
+      - value: "2_5l_to_5l"
+        label: { en: "₹2,50,000 – ₹5,00,000", hi: "₹2,50,000 – ₹5,00,000", mr: "₹२,५०,००० – ₹५,००,०००" }
+      - value: "above_5l"
+        label: { en: "Above ₹5,00,000", hi: "₹5,00,000 से अधिक", mr: "₹५,००,००० पेक्षा जास्त" }
+
+  - field: gender
+    order: 6
+    type: select
+    show_if: { field: is_indian, not_in: ["no"] }
+    label:
+      en: "Gender"
+      hi: "लिंग"
+      mr: "लिंग"
+    helper:
+      en: "Some women-focused and widow support schemes check this."
+      hi: "कुछ महिला और विधवा सहायता योजनाएं इसकी जाँच करती हैं।"
+      mr: "काही महिला आणि विधवा सहाय्य योजनांसाठी हे तपासले जाते."
+    options:
+      - value: "female"
+        label: { en: "Female", hi: "महिला", mr: "महिला" }
+      - value: "male"
+        label: { en: "Male", hi: "पुरुष", mr: "पुरुष" }
+      - value: "other"
+        label: { en: "Other / Prefer not to say", hi: "अन्य / नहीं बताना चाहते", mr: "इतर / सांगू इच्छित नाही" }
+
+  - field: is_widow
+    order: 7
+    type: boolean
+    show_if:
+      all:
+        - { field: is_indian, not_in: ["no"] }
+        - { field: gender, equals: "female" }
+        - { field: age_group, in: ["41_59", "60_plus"] }
+        - { field: annual_income_band, not_in: ["1l_to_2_5l", "2_5l_to_5l", "above_5l"] }
+    label:
+      en: "Are you a widow? (Optional)"
+      hi: "क्या आप विधवा हैं? (वैकल्पिक)"
+      mr: "तुम्ही विधवा आहात का? (ऐच्छिक)"
+    helper:
+      en: "Asked only because widow pension (IGNWPS) may apply to your age and income bracket. You can skip or choose 'I'm not sure'."
+      hi: "यह केवल इसलिए पूछा गया है क्योंकि आपकी आयु और आय श्रेणी में विधवा पेंशन (IGNWPS) लागू हो सकती है। आप इसे छोड़ सकते हैं।"
+      mr: "तुमच्या वय आणि उत्पन्न गटात विधवा पेन्शन (IGNWPS) लागू होऊ शकते म्हणून हा प्रश्न विचारला आहे. तुम्ही हा प्रश्न वगळू शकता."
+    options:
+      - value: "yes"
+        label: { en: "Yes", hi: "हाँ", mr: "होय" }
+      - value: "no"
+        label: { en: "No", hi: "नहीं", mr: "नाही" }
+
+  - field: has_disability
+    order: 8
+    type: boolean
+    show_if:
+      all:
+        - { field: is_indian, not_in: ["no"] }
+        - { field: annual_income_band, not_in: ["above_5l"] }
+    label:
+      en: "Does the applicant have a certified disability (40% or more)?"
+      hi: "क्या आवेदक के पास 40% या अधिक की दिव्यांगता है?"
+      mr: "अर्जदाराला ४०% किंवा त्यापेक्षा जास्त अपंगत्व आहे का?"
+    helper:
+      en: "Checks disability pension and assistive-aid schemes."
+      hi: "दिव्यांग पेंशन और सहायक उपकरण योजनाओं की जाँच करता है।"
+      mr: "दिव्यांग पेन्शन आणि सहाय्यक साधनांच्या योजना तपासते."
+    options:
+      - value: "yes"
+        label: { en: "Yes", hi: "हाँ", mr: "होय" }
+      - value: "no"
+        label: { en: "No", hi: "नहीं", mr: "नाही" }
+
+  - field: owns_land
+    order: 9
+    type: boolean
+    show_if:
+      all:
+        - { field: is_indian, not_in: ["no"] }
+        - { field: occupation, equals: "farmer" }
+    label:
+      en: "Does your family have cultivable agricultural land?"
+      hi: "क्या आपके परिवार के पास कृषि योग्य भूमि है?"
+      mr: "तुमच्या कुटुंबाकडे लागवडीयोग्य शेतजमीन आहे का?"
+    helper:
+      en: "Needed to distinguish landholding farmer support from landless worker schemes."
+      hi: "भूमिधर किसान और भूमिहीन श्रमिक योजनाओं में अंतर करने के लिए।"
+      mr: "जमीनधारक शेतकरी आणि भूमिहीन मजूर योजना वेगळ्या करण्यासाठी."
+    options:
+      - value: "yes"
+        label: { en: "Yes", hi: "हाँ", mr: "होय" }
+      - value: "no"
+        label: { en: "No", hi: "नहीं", mr: "नाही" }
+
+  - field: category
+    order: 10
+    type: select
+    show_if:
+      all:
+        - { field: is_indian, not_in: ["no"] }
+        - { field: occupation, equals: "student" }
+        - { field: annual_income_band, not_in: ["2_5l_to_5l", "above_5l"] }
+    label:
+      en: "Social category (optional)"
+      hi: "सामाजिक वर्ग (वैकल्पिक)"
+      mr: "सामाजिक प्रवर्ग (ऐच्छिक)"
+    helper:
+      en: "Used for scholarships and special category assistance."
+      hi: "छात्रवृत्ति और विशेष श्रेणी सहायता के लिए उपयोग किया जाता है।"
+      mr: "शिष्यवृत्ती आणि विशेष प्रवर्ग सहाय्यासाठी वापरले जाते."
+    options:
+      - value: "general"
+        label: { en: "General", hi: "सामान्य", mr: "सर्वसाधारण" }
+      - value: "obc"
+        label: { en: "OBC", hi: "अन्य पिछड़ा वर्ग (OBC)", mr: "इतर मागासवर्ग (OBC)" }
+      - value: "sc_st"
+        label: { en: "SC / ST", hi: "अनुसूचित जाति / जनजाति (SC/ST)", mr: "अनुसूचित जाती / जमाती (SC/ST)" }
+      - value: "ews"
+        label: { en: "EWS", hi: "आर्थिक रूप से कमजोर वर्ग (EWS)", mr: "आर्थिकदृष्ट्या दुर्बल घटक (EWS)" }

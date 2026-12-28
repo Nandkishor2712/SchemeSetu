@@ -1,0 +1,757 @@
+version: "1.0"
+schemes:
+  - id: "widow-pension-nsap"
+    name: "Indira Gandhi National Widow Pension Scheme (IGNWPS)"
+    summary: "Monthly pension support for widows from low-income households to help meet daily living expenses."
+    benefit_summary: "₹300–₹1,500/month (central + state top-up depending on state)"
+    benefit_type: "Pension"
+    category: "Social Welfare"
+    audiences: ["widow", "family"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-10"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Editorial Team"
+    verification_notes: "Verified against NSAP guidelines and state social welfare portals."
+    official_apply_url: "https://nsap.nic.in/"
+    official_source_url: "https://www.myscheme.gov.in/schemes/ignwps"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Widows aged 40 years or older from Below Poverty Line / low-income households (some states like Maharashtra & Delhi extend state top-up from age 18+)."
+    required_documents: ["aadhaar", "death_certificate", "income_certificate", "age_proof", "bank_passbook"]
+    application_steps:
+      - "Collect spouse death certificate and income certificate first."
+      - "Ensure your bank account is Aadhaar-seeded (DBT enabled)."
+      - "Apply online via your State Social Welfare / e-District portal or visit the nearest CSC / Tehsil office."
+      - "Keep the acknowledgement slip to track verification."
+    eligibility_rules:
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Applicant must be a woman"
+      - field: "is_widow"
+        operator: "eq"
+        value: "yes"
+        label: "Applicant must be a widow"
+      - field: "age_group"
+        operator: "in"
+        value: ["41_59", "60_plus"]
+        label: "Age 40+ for central IGNWPS (some states cover 18+)"
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l"]
+        label: "Household income in low-income / BPL bracket (below ₹1,00,000)"
+    translations:
+      hi:
+        name: "इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना (IGNWPS)"
+        summary: "कम आय वाले परिवारों की विधवा महिलाओं को दैनिक खर्चों में सहायता के लिए मासिक पेंशन।"
+        benefit_summary: "₹300–₹1,500 प्रति माह (केंद्र + राज्य अंशदान)"
+      mr:
+        name: "इंदिरा गांधी राष्ट्रीय विधवा निवृत्तीवेतन योजना (IGNWPS)"
+        summary: "कमी उत्पन्न गटातील विधवा महिलांना दैनंदिन खर्चासाठी मासिक निवृत्तीवेतन सहाय्य."
+        benefit_summary: "₹३००–₹१,५०० प्रति महिना (केंद्र + राज्य हिस्सा)"
+
+  - id: "old-age-pension-nsap"
+    name: "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)"
+    summary: "Regular monthly financial assistance for senior citizens from low-income households."
+    benefit_summary: "₹200–₹1,500/month depending on age (60+ / 80+) and state top-up"
+    benefit_type: "Pension"
+    category: "Social Welfare"
+    audiences: ["senior_citizen"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-12"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Editorial Team"
+    verification_notes: "Checked NSAP eligibility thresholds."
+    official_apply_url: "https://nsap.nic.in/"
+    official_source_url: "https://www.myscheme.gov.in/schemes/ignoaps"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Indian citizens aged 60 years or above belonging to a low-income / BPL household."
+    required_documents: ["aadhaar", "age_proof", "income_certificate", "ration_or_residence", "bank_passbook"]
+    application_steps:
+      - "Verify age proof (60+ years) and obtain an Income Certificate."
+      - "Confirm your bank account has Aadhaar DBT seeding active."
+      - "Submit application at Gram Panchayat / Municipal office, CSC, or State Social Welfare portal."
+    eligibility_rules:
+      - field: "age_group"
+        operator: "eq"
+        value: "60_plus"
+        label: "Applicant must be 60 years or older"
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l"]
+        label: "Household income in low-income / BPL bracket (below ₹1,00,000)"
+    translations:
+      hi:
+        name: "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना (IGNOAPS)"
+        summary: "कम आय वाले परिवारों के वरिष्ठ नागरिकों के लिए नियमित मासिक वित्तीय सहायता।"
+        benefit_summary: "₹200–₹1,500 प्रति माह (आयु और राज्य के अनुसार)"
+      mr:
+        name: "इंदिरा गांधी राष्ट्रीय वृद्धापकाळ निवृत्तीवेतन योजना (IGNOAPS)"
+        summary: "कमी उत्पन्न गटातील ज्येष्ठ नागरिकांसाठी नियमित मासिक आर्थिक सहाय्य."
+        benefit_summary: "₹२००–₹१,५०० प्रति महिना (वय आणि राज्यानुसार)"
+
+  - id: "pm-kisan"
+    name: "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)"
+    summary: "Direct annual income support of ₹6,000 in three equal installments to landholding farmer families."
+    benefit_summary: "₹6,000 per year in 3 installments of ₹2,000"
+    benefit_type: "Cash Transfer"
+    category: "Agriculture"
+    audiences: ["farmer", "family"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.2"
+    last_checked_date: "2026-12-14"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Editorial Team"
+    verification_notes: "e-KYC and Aadhaar-seeded bank account mandatory."
+    official_apply_url: "https://pmkisan.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/schemes/pm-kisan"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Landholding farmer families with cultivable land in their name (excluding institutional landholders and high-income taxpayers)."
+    required_documents: ["aadhaar", "land_record", "bank_passbook"]
+    application_steps:
+      - "Ensure your land record (7/12 or Khatauni) is updated in your name."
+      - "Link Aadhaar to your bank account and complete PM-KISAN e-KYC."
+      - "Register on pmkisan.gov.in ('New Farmer Registration') or through your local Patwari / CSC."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "farmer"
+        label: "Applicant must be a farmer"
+      - field: "owns_land"
+        operator: "eq"
+        value: "yes"
+        label: "Family must hold cultivable agricultural land"
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l", "2_5l_to_5l"]
+        label: "Not in high-income taxpayer exclusion bracket"
+    translations:
+      hi:
+        name: "पीएम-किसान सम्मान निधि (PM-KISAN)"
+        summary: "भूमिधर किसान परिवारों को तीन किस्तों में ₹6,000 प्रति वर्ष की सीधी आय सहायता।"
+        benefit_summary: "₹6,000 प्रति वर्ष (₹2,000 की 3 किस्तें)"
+      mr:
+        name: "पीएम-किसान सन्मान निधी (PM-KISAN)"
+        summary: "जमीनधारक शेतकरी कुटुंबांना तीन हप्त्यांत दरवर्षी ₹६,००० थेट उत्पन्न सहाय्य."
+        benefit_summary: "₹६,००० प्रति वर्ष (₹२,००० चे ३ हप्ते)"
+
+  - id: "post-matric-scholarship"
+    name: "Post-Matric Scholarship for Students (SC/OBC/EWS)"
+    summary: "Tuition fee reimbursement and maintenance allowance for students studying after Class 10."
+    benefit_summary: "Tuition fee waiver + ₹3,000–₹13,500/year maintenance allowance"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-11"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Editorial Team"
+    verification_notes: "Checked National Scholarship Portal (NSP) income ceilings."
+    official_apply_url: "https://scholarships.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/schemes/pms-sc"
+    deadline: "2026-12-31 (tentative - check NSP)"
+    deadline_verified: false
+    eligibility_text: "Students enrolled in Class 11, 12, college, or diploma courses from SC/OBC/EWS categories with family income up to ₹2,50,000/year."
+    required_documents: ["aadhaar", "bonafide_or_marksheet", "income_certificate", "caste_certificate", "bank_passbook"]
+    application_steps:
+      - "Obtain Income Certificate and Caste/Category Certificate before portal deadline."
+      - "Get a Bonafide Certificate and previous year marksheet from your school/college."
+      - "Register via OTR on scholarships.gov.in (or State Scholarship portal like MahaDBT) and submit."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Applicant must be a student"
+      - field: "age_group"
+        operator: "in"
+        value: ["under_18", "18_25", "26_40"]
+        label: "Student age bracket"
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l"]
+        label: "Family annual income up to ₹2,50,000"
+      - field: "category"
+        operator: "in"
+        value: ["sc_st", "obc", "ews"]
+        label: "Belongs to SC/ST, OBC, or EWS category"
+    translations:
+      hi:
+        name: "पोस्ट-मैट्रिक छात्रवृत्ति योजना (SC/OBC/EWS)"
+        summary: "कक्षा 10 के बाद पढ़ाई करने वाले छात्रों को ट्यूशन फीस और रखरखाव भत्ता।"
+        benefit_summary: "ट्यूशन फीस माफी + ₹3,000–₹13,500 प्रति वर्ष"
+      mr:
+        name: "पोस्ट-मॅट्रिक शिष्यवृत्ती योजना (SC/OBC/EWS)"
+        summary: "इयत्ता १० वी नंतर शिक्षण घेणाऱ्या विद्यार्थ्यांसाठी शिक्षण शुल्क आणि निर्वाह भत्ता."
+        benefit_summary: "शिक्षण शुल्क माफी + ₹३,०००–₹१३,५०० प्रति वर्ष"
+
+  - id: "pm-svanidhi-mudra"
+    name: "PM SVANidhi & Mudra Micro-Enterprise Support"
+    summary: "Collateral-free working capital micro-loan with interest subsidy for street vendors and small entrepreneurs."
+    benefit_summary: "₹10,000–₹50,000 working capital loan + 7% interest subsidy"
+    benefit_type: "Loan/Support"
+    category: "Entrepreneurship"
+    audiences: ["entrepreneur", "worker"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-08"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Editorial Team"
+    verification_notes: "Verified on pmsvanidhi.mohua.gov.in"
+    official_apply_url: "https://pmsvanidhi.mohua.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/schemes/pmsvanidhi"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Small business owners, street vendors, and self-employed workers aged 18+ with an active Aadhaar-linked bank account."
+    required_documents: ["aadhaar", "bank_passbook", "udyam_or_business_plan"]
+    application_steps:
+      - "Ensure your mobile number is linked with Aadhaar and bank account."
+      - "Prepare a simple business summary or Udyam/vending certificate."
+      - "Apply on pmsvanidhi.mohua.gov.in or via nearest CSC / bank branch."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "in"
+        value: ["entrepreneur", "worker"]
+        label: "Applicant is self-employed, a small business owner, or a vendor/worker"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59", "60_plus"]
+        label: "Applicant must be 18 years or older"
+    translations:
+      hi:
+        name: "पीएम स्वनिधि और मुद्रा सूक्ष्म-उद्यम सहायता"
+        summary: "रेहड़ी-पटरी वालों और छोटे उद्यमियों के लिए बिना गारंटी कार्यशील पूंजी ऋण और ब्याज सब्सिडी।"
+        benefit_summary: "₹10,000–₹50,000 कार्यशील पूंजी ऋण + 7% ब्याज सब्सिडी"
+      mr:
+        name: "पीएम स्वनिधी आणि मुद्रा सूक्ष्म-उद्योजक सहाय्य"
+        summary: "फेरीवाले आणि छोट्या उद्योजकांसाठी विना-तारण खेळते भांडवल कर्ज आणि व्याज अनुदान."
+        benefit_summary: "₹१०,०००–₹५०,००० खेळते भांडवल कर्ज + ७% व्याज अनुदान"
+
+  - id: "eshram-suraksha"
+    name: "e-Shram & PMSBY Worker Social Security Cover"
+    summary: "National database registration for unorganised workers unlocking ₹2 Lakh accidental insurance and welfare benefits."
+    benefit_summary: "₹2,00,000 accidental death/disability cover + welfare linkage"
+    benefit_type: "Healthcare"
+    category: "Social Welfare"
+    audiences: ["worker"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-09"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Editorial Team"
+    verification_notes: "Verified on eshram.gov.in"
+    official_apply_url: "https://eshram.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/schemes/e-shram"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Unorganised / daily-wage workers aged 16–59 years who are not members of EPFO/ESIC."
+    required_documents: ["aadhaar", "bank_passbook", "eshram_or_work_proof"]
+    application_steps:
+      - "Keep your Aadhaar-linked mobile number and bank passbook ready."
+      - "Register for free at eshram.gov.in or any Common Service Centre (CSC)."
+      - "Download your Universal Account Number (UAN) e-Shram card."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "worker"
+        label: "Applicant works in the unorganised / daily-wage sector"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59"]
+        label: "Age between 16 and 59 years"
+    translations:
+      hi:
+        name: "ई-श्रम और श्रमिक सामाजिक सुरक्षा योजना"
+        summary: "असंगठित श्रमिकों के लिए पंजीकरण, जिससे ₹2 लाख का दुर्घटना बीमा और कल्याणकारी लाभ मिलते हैं।"
+        benefit_summary: "₹2,00,000 दुर्घटना बीमा कवर"
+      mr:
+        name: "ई-श्रम आणि कामगार सामाजिक सुरक्षा योजना"
+        summary: "असंघटित कामगारांसाठी नोंदणी, ज्यामुळे ₹२ लाखांचा अपघात विमा आणि कल्याणकारी लाभ मिळतात."
+        benefit_summary: "₹२,००,००० अपघात विमा संरक्षण"
+
+  - id: "disability-pension-igndps"
+    name: "Indira Gandhi National Disability Pension Scheme (IGNDPS)"
+    summary: "Monthly financial support for persons with severe or multiple disabilities (40%+ / 80%+ depending on state)."
+    benefit_summary: "₹300–₹1,500/month (central + state top-up)"
+    benefit_type: "Pension"
+    category: "Disability Support"
+    audiences: ["disability"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-05"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Editorial Team"
+    verification_notes: "UDID card simplifies verification across states."
+    official_apply_url: "https://nsap.nic.in/"
+    official_source_url: "https://www.myscheme.gov.in/schemes/igndps"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Citizens aged 18+ with certified disability (40%–80%+ depending on state/central tier) from low-income households."
+    required_documents: ["aadhaar", "udid_card", "income_certificate", "bank_passbook"]
+    application_steps:
+      - "Apply for a UDID / Disability Certificate at your District Hospital or swavlambancard.gov.in."
+      - "Obtain an Income Certificate and ensure bank account is DBT-enabled."
+      - "Submit pension application at State Social Welfare / e-District portal or CSC."
+    eligibility_rules:
+      - field: "has_disability"
+        operator: "eq"
+        value: "yes"
+        label: "Applicant has a certified disability (40%+)"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59", "60_plus"]
+        label: "Applicant must be 18 years or older"
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l"]
+        label: "Low-income household (below ₹2,50,000)"
+    translations:
+      hi:
+        name: "इंदिरा गांधी राष्ट्रीय दिव्यांग पेंशन योजना (IGNDPS)"
+        summary: "दिव्यांग व्यक्तियों (40%+ / 80%+) के लिए मासिक वित्तीय सहायता।"
+        benefit_summary: "₹300–₹1,500 प्रति माह"
+      mr:
+        name: "इंदिरा गांधी राष्ट्रीय दिव्यांग निवृत्तीवेतन योजना (IGNDPS)"
+        summary: "दिव्यांग व्यक्तींसाठी (४०%+ / ८०%+) मासिक आर्थिक सहाय्य."
+        benefit_summary: "₹३००–₹१,५०० प्रति महिना"
+
+  - id: "maharashtra-ladki-bahin"
+    name: "Mukhyamantri Majhi Ladki Bahin Yojana (Maharashtra)"
+    summary: "Monthly financial assistance for eligible women in Maharashtra aged 21–65 from low- and moderate-income families."
+    benefit_summary: "₹1,500 per month via Direct Benefit Transfer"
+    benefit_type: "Cash Transfer"
+    category: "Social Welfare"
+    audiences: ["family", "worker"]
+    states: ["Maharashtra"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-14"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Editorial Team"
+    verification_notes: "State-specific scheme for Maharashtra residents."
+    official_apply_url: "https://ladakibahin.maharashtra.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Women residents of Maharashtra aged 21–65 years with annual family income up to ₹2,50,000."
+    required_documents: ["aadhaar", "ration_or_residence", "income_certificate", "bank_passbook"]
+    application_steps:
+      - "Ensure your Aadhaar, domicile/ration card, and income certificate are ready."
+      - "Confirm your bank account is Aadhaar-seeded (DBT active)."
+      - "Apply via Nari Shakti Doot app, ladakibahin.maharashtra.gov.in, or local Anganwadi / CSC."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Maharashtra"
+        label: "Applicant must reside in Maharashtra"
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Applicant must be a woman"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59"]
+        label: "Age between 21 and 65 years"
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l"]
+        label: "Family annual income up to ₹2,50,000"
+    translations:
+      hi:
+        name: "मुख्यमंत्री माझी लाडकी बहीण योजना (महाराष्ट्र)"
+        summary: "महाराष्ट्र की 21–65 वर्ष की पात्र महिलाओं को ₹1,500 प्रति माह सहायता।"
+        benefit_summary: "₹1,500 प्रति माह (DBT)"
+      mr:
+        name: "मुख्यमंत्री माझी लाडकी बहीण योजना (महाराष्ट्र)"
+        summary: "महाराष्ट्रातील २१ ते ६५ वयोगटातील पात्र महिलांना दरमहा ₹१,५०० आर्थिक सहाय्य."
+        benefit_summary: "₹१,५०० प्रति महिना (थेट बँक हस्तांतरण)"
+
+  - id: "ayushman-vay-vandana-70"
+    name: "Ayushman Bharat PM-JAY (Senior Citizens 70+ / Ayushman Vay Vandana)"
+    summary: "Universal ₹5 lakh/year free health insurance cover for all Indian citizens aged 70 years and above, regardless of income."
+    benefit_summary: "₹5,00,000 per year free hospital treatment cover"
+    benefit_type: "Healthcare"
+    category: "Social Welfare"
+    audiences: ["senior_citizen"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on beneficiary.nha.gov.in."
+    official_apply_url: "https://beneficiary.nha.gov.in/"
+    official_source_url: "https://beneficiary.nha.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "All Indian citizens aged 70 years or older (verified by Aadhaar DOB), regardless of income."
+    required_documents: ["aadhaar", "age_proof"]
+    application_steps:
+      - "Visit beneficiary.nha.gov.in, the Ayushman App, or a CSC / empanelled hospital."
+      - "Complete Aadhaar-based e-KYC for the 70+ senior citizen."
+      - "Download the Ayushman Vay Vandana Card."
+    eligibility_rules:
+      - field: "age_group"
+        operator: "eq"
+        value: "60_plus"
+        label: "Senior citizen (specifically 70+ years for Vay Vandana)"
+    translations:
+      hi:
+        name: "आयुष्मान भारत PM-JAY (70+ वरिष्ठ नागरिक / आयुष्मान वय वंदना)"
+        summary: "70 वर्ष या उससे अधिक आयु के सभी नागरिकों के लिए ₹5 लाख प्रति वर्ष मुफ्त स्वास्थ्य बीमा।"
+        benefit_summary: "₹5,00,000 प्रति वर्ष मुफ्त अस्पताल उपचार कवर"
+      mr:
+        name: "आयुष्मान भारत PM-JAY (७०+ ज्येष्ठ नागरिक / आयुष्मान वय वंदना)"
+        summary: "७० वर्षे किंवा त्याहून अधिक वयाच्या सर्व नागरिकांसाठी ₹५ लाख प्रति वर्ष मोफत आरोग्य विमा."
+        benefit_summary: "₹५,००,००० प्रति वर्ष मोफत रुग्णालय उपचार संरक्षण"
+
+  - id: "pm-vishwakarma"
+    name: "PM Vishwakarma Scheme"
+    summary: "End-to-end support for traditional artisans in 18 trades: ID card, ₹500/day training stipend, ₹15,000 toolkit grant, and 5% collateral-free loans."
+    benefit_summary: "₹15,000 toolkit e-voucher + ₹500/day stipend + up to ₹3 lakh loan at 5%"
+    benefit_type: "Loan/Support"
+    category: "Entrepreneurship"
+    audiences: ["entrepreneur", "worker"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on pmvishwakarma.gov.in."
+    official_apply_url: "https://www.pmvishwakarma.gov.in/"
+    official_source_url: "https://www.pmvishwakarma.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Self-employed artisans aged 18+ working in one of 18 listed traditional trades (one member per family; government employees excluded)."
+    required_documents: ["aadhaar", "ration_or_residence", "bank_passbook"]
+    application_steps:
+      - "Visit pmvishwakarma.gov.in or your nearest Common Service Centre (CSC)."
+      - "Complete Aadhaar OTP/biometric verification and register your traditional trade."
+      - "Complete Gram Panchayat/ULB and District verification to receive ID, training, and toolkit voucher."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "in"
+        value: ["entrepreneur", "worker"]
+        label: "Self-employed artisan or traditional craftsperson"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59", "60_plus"]
+        label: "Applicant must be 18 years or older"
+    translations:
+      hi:
+        name: "पीएम विश्वकर्मा योजना"
+        summary: "18 पारंपरिक व्यवसायों के कारीगरों को प्रशिक्षण, ₹15,000 टूलकिट और 5% ब्याज पर ऋण।"
+        benefit_summary: "₹15,000 टूलकिट + ₹500/दिन स्टाइपेंड + 5% ब्याज पर ₹3 लाख तक ऋण"
+      mr:
+        name: "पीएम विश्वकर्मा योजना"
+        summary: "१८ पारंपारिक व्यवसायांतील कारागिरांना प्रशिक्षण, ₹१५,००० टूलकिट आणि ५% व्याजाने कर्ज."
+        benefit_summary: "₹१५,००० टूलकिट + ₹५००/दिवस विद्यावेतन + ५% व्याजाने ₹३ लाखांपर्यंत कर्ज"
+
+  - id: "pm-mudra-yojana"
+    name: "Pradhan Mantri Mudra Yojana (PMMY)"
+    summary: "Collateral-free micro-enterprise loans from ₹50,000 up to ₹20 lakh for small businesses and allied agriculture."
+    benefit_summary: "Collateral-free business loans (Shishu up to ₹50k, Kishore ₹5L, Tarun ₹10L, Tarun Plus ₹20L)"
+    benefit_type: "Loan/Support"
+    category: "Entrepreneurship"
+    audiences: ["entrepreneur", "farmer"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on financialservices.gov.in and jansamarth.in."
+    official_apply_url: "https://www.jansamarth.in/"
+    official_source_url: "https://financialservices.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Any Indian citizen with a viable business plan for a non-farm or allied-agriculture micro-enterprise."
+    required_documents: ["aadhaar", "bank_passbook", "udyam_or_business_plan"]
+    application_steps:
+      - "Prepare a simple business plan and Udyam registration (if applicable)."
+      - "Apply online at jansamarth.in or visit a participating bank branch."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "in"
+        value: ["entrepreneur", "farmer"]
+        label: "Small business, self-employed, or allied agriculture enterprise"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59", "60_plus"]
+        label: "Applicant must be 18 years or older"
+    translations:
+      hi:
+        name: "प्रधानमंत्री मुद्रा योजना (PMMY)"
+        summary: "छोटे व्यवसायों और कृषि-संबद्ध उद्यमों के लिए ₹50,000 से ₹20 लाख तक बिना गारंटी ऋण।"
+        benefit_summary: "₹50,000 से ₹20 लाख तक बिना गारंटी व्यवसाय ऋण"
+      mr:
+        name: "प्रधानमंत्री मुद्रा योजना (PMMY)"
+        summary: "छोट्या व्यवसायांसाठी आणि कृषी-पूरक उद्योगांसाठी ₹५०,००० ते ₹२० लाखांपर्यंत विना-तारण कर्ज."
+        benefit_summary: "₹५०,००० ते ₹२० लाखांपर्यंत विना-तारण व्यवसाय कर्ज"
+
+  - id: "pmkvy-skill-india"
+    name: "Skill India / Pradhan Mantri Kaushal Vikas Yojana (PMKVY)"
+    summary: "Free industry-aligned short-term skills training and Recognition of Prior Learning (RPL) certification for youth and workers."
+    benefit_summary: "Free skills training + Government-recognized skill certification"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student", "worker"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on skillindiadigital.gov.in."
+    official_apply_url: "https://www.skillindiadigital.gov.in/"
+    official_source_url: "https://www.skillindiadigital.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Indian nationals with valid Aadhaar meeting age and education criteria for the chosen job role."
+    required_documents: ["aadhaar", "bonafide_or_marksheet"]
+    application_steps:
+      - "Register on skillindiadigital.gov.in (Skill India Digital Hub)."
+      - "Choose an approved training course or RPL assessment centre near you and enroll."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "in"
+        value: ["student", "worker", "homemaker_or_retired"]
+        label: "Job seeker, student, or worker seeking skill certification"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59"]
+        label: "Working-age youth/adult"
+    translations:
+      hi:
+        name: "स्किल इंडिया / प्रधानमंत्री कौशल विकास योजना (PMKVY)"
+        summary: "युवाओं और श्रमिकों के लिए निःशुल्क कौशल प्रशिक्षण और सरकारी प्रमाणपत्र।"
+        benefit_summary: "निःशुल्क कौशल प्रशिक्षण + प्रमाणपत्र"
+      mr:
+        name: "स्किल इंडिया / प्रधानमंत्री कौशल विकास योजना (PMKVY)"
+        summary: "युवक आणि कामगारांसाठी मोफत कौशल्य प्रशिक्षण आणि सरकारी प्रमाणपत्र."
+        benefit_summary: "मोफत कौशल्य प्रशिक्षण + प्रमाणपत्र"
+
+  - id: "pmay-urban-2"
+    name: "Pradhan Mantri Awas Yojana – Urban 2.0 (PMAY-U 2.0)"
+    summary: "Housing assistance up to ₹2.50 lakh or home-loan interest subsidy for urban EWS/LIG/MIG families without a pucca house."
+    benefit_summary: "Up to ₹2.50 lakh housing assistance (or up to ₹1.80 lakh interest subsidy)"
+    benefit_type: "Subsidy"
+    category: "Social Welfare"
+    audiences: ["family", "worker", "widow", "senior_citizen", "disability"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on pmaymis.gov.in."
+    official_apply_url: "https://pmaymis.gov.in/"
+    official_source_url: "https://pmaymis.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Urban families in EWS (up to ₹3L), LIG (up to ₹6L), or MIG (up to ₹9L) who do not own a pucca house anywhere in India."
+    required_documents: ["aadhaar", "income_certificate", "ration_or_residence"]
+    application_steps:
+      - "Visit pmaymis.gov.in and select PMAY-U 2.0 citizen application."
+      - "Choose BLC, AHP, ARH, or ISS vertical and submit through the portal or Urban Local Body."
+    eligibility_rules:
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l", "2_5l_to_5l"]
+        label: "Family income within EWS/LIG/MIG limits (below ₹5L–₹9L)"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59", "60_plus"]
+        label: "Adult applicant (18+)"
+    translations:
+      hi:
+        name: "प्रधानमंत्री आवास योजना – शहरी 2.0 (PMAY-U 2.0)"
+        summary: "बिना पक्के मकान वाले शहरी परिवारों को ₹2.50 लाख तक आवास सहायता या ब्याज सब्सिडी।"
+        benefit_summary: "₹2.50 लाख तक आवास सहायता"
+      mr:
+        name: "प्रधानमंत्री आवास योजना – शहरी २.० (PMAY-U 2.0)"
+        summary: "पक्के घर नसलेल्या शहरी कुटुंबांना ₹२.५० लाखांपर्यंत घरकुल सहाय्य किंवा व्याज अनुदान."
+        benefit_summary: "₹२.५० लाखांपर्यंत घरकुल सहाय्य"
+
+  - id: "pmss-ksb-veterans"
+    name: "Prime Minister's Scholarship Scheme (PMSS — Kendriya Sainik Board)"
+    summary: "Monthly scholarship for wards and widows of armed forces veterans studying approved professional/technical degree courses."
+    benefit_summary: "₹3,000/month (female) or ₹2,500/month (male) for 1–5 years"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student", "widow", "family"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on ksb.gov.in; check annual open/close dates."
+    official_apply_url: "https://www.ksb.gov.in/"
+    official_source_url: "https://www.ksb.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Wards and widows of ex-servicemen/ex-Coast Guard enrolled in 1st year of AICTE/UGC-approved professional degree courses."
+    required_documents: ["aadhaar", "esm_card", "bonafide_or_marksheet", "bank_passbook"]
+    application_steps:
+      - "Register on ksb.gov.in and complete PMSS application."
+      - "Obtain recommendation from your local Zilla Sainik Board (ZSB)."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Applicant must be a student in a professional degree course"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40"]
+        label: "Higher education student age group"
+    translations:
+      hi:
+        name: "प्रधानमंत्री छात्रवृत्ति योजना (PMSS — केंद्रीय सैनिक बोर्ड)"
+        summary: "पूर्व सैनिकों के बच्चों और विधवाओं को व्यावसायिक डिग्री के लिए ₹2,500–₹3,000/माह छात्रवृत्ति।"
+        benefit_summary: "₹3,000/माह (छात्रा) या ₹2,500/माह (छात्र)"
+      mr:
+        name: "पंतप्रधान शिष्यवृत्ती योजना (PMSS — केंद्रीय सैनिक बोर्ड)"
+        summary: "माजी सैनिकांच्या मुलांना व विधवांना व्यावसायिक पदवी शिक्षणासाठी ₹२,५००–₹३,०००/महिना शिष्यवृत्ती."
+        benefit_summary: "₹३,०००/महिना (विद्यार्थिनी) किंवा ₹२,५००/महिना (विद्यार्थी)"
+
+  - id: "adip-assistive-devices"
+    name: "ADIP Scheme (Assistive Devices for Persons with Disabilities)"
+    summary: "Free or 50%-subsidized wheelchairs, hearing aids, motorized tricycles, and artificial limbs for Divyangjan with 40%+ disability."
+    benefit_summary: "100% subsidy (income ≤ ₹22,500/mo) or 50% subsidy (₹22,501–₹30,000/mo)"
+    benefit_type: "Healthcare"
+    category: "Disability Support"
+    audiences: ["disability"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on adip.depwd.gov.in and swavlambancard.gov.in."
+    official_apply_url: "https://adip.depwd.gov.in/"
+    official_source_url: "https://adip.depwd.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Indian citizens with 40%+ certified disability and UDID Card, with monthly family income up to ₹30,000."
+    required_documents: ["aadhaar", "udid_card", "income_certificate"]
+    application_steps:
+      - "Ensure you have a valid UDID Card (apply at swavlambancard.gov.in if needed)."
+      - "Apply via the ARJUN portal (adip.depwd.gov.in) or attend an ALIMCO / District assessment camp."
+    eligibility_rules:
+      - field: "has_disability"
+        operator: "eq"
+        value: "yes"
+        label: "Applicant has a certified disability (40%+)"
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l", "2_5l_to_5l"]
+        label: "Monthly family income up to ₹30,000 (approx. ₹3.6L/year)"
+    translations:
+      hi:
+        name: "ADIP योजना (दिव्यांगजन सहायक उपकरण सहायता)"
+        summary: "40%+ दिव्यांगता वाले नागरिकों को व्हीलचेयर, श्रवण यंत्र और कृत्रिम अंग पर 50%–100% सब्सिडी।"
+        benefit_summary: "सहायक उपकरणों पर 50% से 100% तक सब्सिडी"
+      mr:
+        name: "ADIP योजना (दिव्यांग व्यक्तींसाठी सहाय्यक साधने)"
+        summary: "४०%+ अपंगत्व असलेल्या नागरिकांना व्हीलचेअर, श्रवणयंत्र आणि कृत्रिम अवयवांसाठी ५०%–१००% अनुदान."
+        benefit_summary: "सहाय्यक साधनांवर ५०% ते १००% अनुदान"
+
+  - id: "karnataka-gruha-lakshmi"
+    name: "Gruha Lakshmi Scheme (Karnataka)"
+    summary: "Monthly ₹2,000 financial assistance to women heads of households listed on Karnataka Antyodaya, BPL, or APL ration cards."
+    benefit_summary: "₹2,000 per month via Direct Benefit Transfer"
+    benefit_type: "Cash Transfer"
+    category: "Social Welfare"
+    audiences: ["family", "widow"]
+    states: ["Karnataka"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on sevasindhu.karnataka.gov.in. State-specific to Karnataka."
+    official_apply_url: "https://sevasindhu.karnataka.gov.in/"
+    official_source_url: "https://sevasindhu.karnataka.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Permanent Karnataka residents; woman listed as head of family on AAY/BPL/APL ration card (tax/GST filers excluded)."
+    required_documents: ["aadhaar", "ration_or_residence", "bank_passbook"]
+    application_steps:
+      - "Visit sevasindhu.karnataka.gov.in or Gram One / Karnataka One / Bengaluru One centre."
+      - "Submit Ration Card, Aadhaar, and Aadhaar-seeded bank details."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Karnataka"
+        label: "Applicant must reside in Karnataka"
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Applicant must be a woman head of household"
+    translations:
+      hi:
+        name: "गृह लक्ष्मी योजना (कर्नाटक)"
+        summary: "कर्नाटक के राशन कार्ड में परिवार की महिला मुखिया को ₹2,000 प्रति माह सहायता।"
+        benefit_summary: "₹2,000 प्रति माह (DBT)"
+      mr:
+        name: "गृह लक्ष्मी योजना (कर्नाटक)"
+        summary: "कर्नाटकमधील रेशन कार्डवरील कुटुंबप्रमुख महिलेला दरमहा ₹२,००० आर्थिक सहाय्य."
+        benefit_summary: "₹२,००० प्रति महिना (DBT)"
+
+  - id: "tamil-nadu-kmut"
+    name: "Kalaignar Magalir Urimai Thittam (KMUT — Tamil Nadu)"
+    summary: "Monthly ₹1,000 financial assistance to eligible women heads of households in Tamil Nadu."
+    benefit_summary: "₹1,000 per month via Direct Benefit Transfer"
+    benefit_type: "Cash Transfer"
+    category: "Social Welfare"
+    audiences: ["family", "widow"]
+    states: ["Tamil Nadu"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on kmut.tn.gov.in. State-specific to Tamil Nadu."
+    official_apply_url: "https://kmut.tn.gov.in/"
+    official_source_url: "https://kmut.tn.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Tamil Nadu women aged 21+ who are family heads on ration card, with family income below ₹2.5 lakh/year."
+    required_documents: ["aadhaar", "ration_or_residence", "bank_passbook"]
+    application_steps:
+      - "Visit kmut.tn.gov.in to check eligibility/status using Aadhaar or Ration Card + OTP, or call 14417."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Tamil Nadu"
+        label: "Applicant must reside in Tamil Nadu"
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Applicant must be a woman (21+)"
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l"]
+        label: "Annual family income below ₹2,50,000"
+    translations:
+      hi:
+        name: "कलैग्नार मगलिर उरिमाई थिट्टम (KMUT — तमिलनाडु)"
+        summary: "तमिलनाडु की पात्र महिला परिवार मुखियाओं को ₹1,000 प्रति माह सहायता।"
+        benefit_summary: "₹1,000 प्रति माह (DBT)"
+      mr:
+        name: "कलैग्नार मगलिर उरिमाई थिट्टम (KMUT — तमिळनाडू)"
+        summary: "तमिळनाडूतील पात्र कुटुंबप्रमुख महिलांना दरमहा ₹१,००० आर्थिक सहाय्य."
+        benefit_summary: "₹१,००० प्रति महिना (DBT)"
