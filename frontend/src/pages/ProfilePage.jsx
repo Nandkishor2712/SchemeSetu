@@ -245,12 +245,12 @@ export default function ProfilePage() {
                 </div>
                 <div className="grid-2">
                   <div>
-                    <label className="field-label" htmlFor="reg-email">Email (optional if phone given)</label>
-                    <input id="reg-email" type="email" className="input" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} placeholder="name@example.com" />
+                    <label className="field-label" htmlFor="reg-phone">Phone Number (OTP will be sent here)</label>
+                    <input id="reg-phone" className="input" required value={regPhone} onChange={(e) => setRegPhone(e.target.value)} placeholder="10-digit mobile number" />
                   </div>
                   <div>
-                    <label className="field-label" htmlFor="reg-phone">Phone Number (optional if email given)</label>
-                    <input id="reg-phone" className="input" value={regPhone} onChange={(e) => setRegPhone(e.target.value)} placeholder="10-digit mobile" />
+                    <label className="field-label" htmlFor="reg-email">Email (optional)</label>
+                    <input id="reg-email" type="email" className="input" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} placeholder="name@example.com" />
                   </div>
                 </div>
               </>
@@ -293,8 +293,17 @@ export default function ProfilePage() {
 
             {authMode !== 'register' && authMode !== 'verify_reg' && (
               <div>
-                <label className="field-label" htmlFor="auth-ident">Email or Phone Number</label>
-                <input id="auth-ident" className="input" required value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="e.g. citizen@schemesetu.in or 9876543210" />
+                <label className="field-label" htmlFor="auth-ident">
+                  {authMode === 'login' ? 'Email or Phone Number' : 'Phone Number (for OTP)'}
+                </label>
+                <input
+                  id="auth-ident"
+                  className="input"
+                  required
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder={authMode === 'login' ? 'e.g. citizen@schemesetu.in or 9876543210' : '10-digit mobile number'}
+                />
               </div>
             )}
 

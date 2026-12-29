@@ -1,4 +1,4 @@
-"""Acceptance tests for Registration, Role Restrictions, and Secure OTP Lifecycle."""
+"""Acceptance tests for Registration, Role Restrictions, and Phone-Only Secure OTP Lifecycle."""
 
 import os
 import sys
@@ -43,14 +43,14 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
                 "/api/auth/register",
                 json={
                     "name": "Sneaky User",
-                    "email": f"{restricted}@example.com",
+                    "phone": "9876543299",
                     "password": "password123",
                     "account_type": restricted,
                 },
             )
             self.assertEqual(res.status_code, 403)
 
-    def test_unverified_account_blocked_and_otp_never_plaintext(self):
+    def test_unverified_account_blocked_and_otp_phone_only_never_plaintext(self):
         captured = {}
         set_otp_delivery_hook(lambda contact, channel, purpose, code: captured.update({(contact, channel, purpose): code}))
 
@@ -67,37 +67,35 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         self.assertEqual(reg.status_code, 200)
         body = reg.json()
         self.assertTrue(body["requires_verification"])
+        self.assertEqual(body["contacts"], ["9988776655"])
         self.assertNotIn("access_token", body)
 
-        email_code = captured[("kiran@example.com", "email", "register")]
+        # OTP sent ONLY to phone, NOT email
+        self.assertNotIn(("kiran@example.com", "email", "register"), captured)
         phone_code = captured[("9988776655", "phone", "register")]
-        self.assertNotIn(email_code, str(body))
         self.assertNotIn(phone_code, str(body))
 
         # Check DB never stores plaintext OTP
         db = SessionLocal()
         try:
-            rows = db.query(OTPVerification).filter(OTPVerification.contact == "kiran@example.com").all()
+            rows = db.query(OTPVerification).filter(OTPVerification.contact == "9988776655").all()
             self.assertTrue(len(rows) >= 1)
-            self.assertNotEqual(rows[0].code_hash, email_code)
-            self.assertNotIn(email_code, rows[0].code_hash)
+            self.assertNotEqual(rows[0].code_hash, phone_code)
+            self.assertNotIn(phone_code, rows[0].code_hash)
         finally:
             db.close()
 
         # Login before verification must fail with 403
-        pre_login = self.client.post("/api/auth/login", json={"identifier": "kiran@example.com", "password": "password123"})
+        pre_login = self.client.post("/api/auth/login", json={"identifier": "9988776655", "password": "password123"})
         self.assertEqual(pre_login.status_code, 403)
 
-        # Verify email only -> email works, unverified phone still blocked for login
-        ver = self.client.post("/api/auth/verify-registration", json={"identifier": "kiran@example.com", "code": email_code})
+        # Verify phone -> activates account and allows phone login
+        ver = self.client.post("/api/auth/verify-registration", json={"identifier": "9988776655", "code": phone_code})
         self.assertEqual(ver.status_code, 200)
         self.assertIn("access_token", ver.json())
 
-        phone_login = self.client.post("/api/auth/login", json={"identifier": "9988776655", "password": "password123"})
-        self.assertEqual(phone_login.status_code, 403)
-
         # Reuse of already-used OTP must fail
-        reuse = self.client.post("/api/auth/verify-registration", json={"identifier": "kiran@example.com", "code": email_code})
+        reuse = self.client.post("/api/auth/verify-registration", json={"identifier": "9988776655", "code": phone_code})
         self.assertEqual(reuse.status_code, 401)
 
     def test_resend_cooldown_invalidation_expiry_and_admin_role_audit(self):
@@ -106,30 +104,34 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
 
         self.client.post(
             "/api/auth/register",
-            json={"name": "CSC Helper", "email": "csc@example.com", "password": "password123", "account_type": "csc_operator"},
+            json={"name": "CSC Helper", "phone": "9876511111", "password": "password123", "account_type": "csc_operator"},
         )
-        first_code = captured[("csc@example.com", "register")]
+        first_code = captured[("9876511111", "register")]
+
+        # Email OTP request rejected (phone-only OTP)
+        email_otp = self.client.post("/api/auth/request-otp", json={"identifier": "csc@example.com", "purpose": "login"})
+        self.assertEqual(email_otp.status_code, 400)
 
         # Immediate resend hits 429 cooldown
-        too_soon = self.client.post("/api/auth/request-otp", json={"identifier": "csc@example.com", "purpose": "register"})
+        too_soon = self.client.post("/api/auth/request-otp", json={"identifier": "9876511111", "purpose": "register"})
         self.assertEqual(too_soon.status_code, 429)
 
         # Backdate created_at to simulate cooldown elapsed, resend, and check first_code is invalidated
         db = SessionLocal()
         try:
-            row = db.query(OTPVerification).filter(OTPVerification.contact == "csc@example.com").first()
+            row = db.query(OTPVerification).filter(OTPVerification.contact == "9876511111").first()
             row.created_at = datetime.now(timezone.utc) - timedelta(minutes=2)
             db.commit()
         finally:
             db.close()
 
-        resend = self.client.post("/api/auth/request-otp", json={"identifier": "csc@example.com", "purpose": "register"})
+        resend = self.client.post("/api/auth/request-otp", json={"identifier": "9876511111", "purpose": "register"})
         self.assertEqual(resend.status_code, 200)
-        second_code = captured[("csc@example.com", "register")]
+        second_code = captured[("9876511111", "register")]
         self.assertNotEqual(first_code, second_code)
 
         # Old code must fail
-        old_attempt = self.client.post("/api/auth/verify-registration", json={"identifier": "csc@example.com", "code": first_code})
+        old_attempt = self.client.post("/api/auth/verify-registration", json={"identifier": "9876511111", "code": first_code})
         self.assertEqual(old_attempt.status_code, 401)
 
         # Expire second_code and verify it is rejected
@@ -137,7 +139,7 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         try:
             row2 = (
                 db.query(OTPVerification)
-                .filter(OTPVerification.contact == "csc@example.com", OTPVerification.used == False)  # noqa: E712
+                .filter(OTPVerification.contact == "9876511111", OTPVerification.used == False)  # noqa: E712
                 .first()
             )
             row2.expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
@@ -145,14 +147,14 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         finally:
             db.close()
 
-        exp_attempt = self.client.post("/api/auth/verify-registration", json={"identifier": "csc@example.com", "code": second_code})
+        exp_attempt = self.client.post("/api/auth/verify-registration", json={"identifier": "9876511111", "code": second_code})
         self.assertEqual(exp_attempt.status_code, 401)
 
         # Admin assigns reviewer role and audit log records it
         adm = self.client.post("/api/auth/login", json={"identifier": "admin@schemesetu.in", "password": "admin123"})
         adm_headers = {"Authorization": f"Bearer {adm.json()['access_token']}"}
         users = self.client.get("/api/admin/users", headers=adm_headers).json()["users"]
-        csc_user = next(u for u in users if u["email"] == "csc@example.com")
+        csc_user = next(u for u in users if u["phone"] == "9876511111")
 
         upd = self.client.patch(
             f"/api/admin/users/{csc_user['id']}/role",
@@ -169,23 +171,17 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         finally:
             db.close()
 
-    def test_invalid_contact_and_provider_failure_and_smtp_mock_and_max_attempts(self):
+    def test_invalid_phone_and_sms_provider_missing_and_twilio_mock_and_max_attempts(self):
         set_otp_delivery_hook(None)
 
-        # Invalid email & phone rejected before account creation
-        bad_email = self.client.post(
-            "/api/auth/register",
-            json={"name": "Bad Email", "email": "not-an-email", "password": "password123"},
-        )
-        self.assertEqual(bad_email.status_code, 400)
+        # Missing or invalid phone rejected before account creation
+        no_phone = self.client.post("/api/auth/register", json={"name": "No Phone", "email": "a@b.com", "password": "password123"})
+        self.assertEqual(no_phone.status_code, 400)
 
-        bad_phone = self.client.post(
-            "/api/auth/register",
-            json={"name": "Bad Phone", "phone": "123", "password": "password123"},
-        )
+        bad_phone = self.client.post("/api/auth/register", json={"name": "Bad Phone", "phone": "123", "password": "password123"})
         self.assertEqual(bad_phone.status_code, 400)
 
-        # Missing SMS provider returns 503 and does not claim sent
+        # Missing SMS provider returns 503 and rolls back unactivated user
         with patch.dict(os.environ, {"SMS_PROVIDER": ""}):
             no_sms = self.client.post(
                 "/api/auth/register",
@@ -193,55 +189,49 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
             )
             self.assertEqual(no_sms.status_code, 503)
 
-        # Missing SMTP provider returns 503 and rolls back account
-        with patch.dict(os.environ, {"SMTP_HOST": "", "SMTP_FROM": ""}):
-            no_smtp = self.client.post(
-                "/api/auth/register",
-                json={"name": "Email User", "email": "smtp_test@example.com", "password": "password123"},
-            )
-            self.assertEqual(no_smtp.status_code, 503)
+        # Mocked Twilio SMS delivery + 5-attempt lockout
+        sent_bodies = []
 
-        # Live SMTP mock delivery + max-attempts lockout
-        sent_messages = []
-        mock_smtp_instance = MagicMock()
-        mock_smtp_instance.__enter__.return_value = mock_smtp_instance
-        mock_smtp_instance.send_message.side_effect = lambda msg: sent_messages.append(msg.get_content())
+        def fake_urlopen(req, timeout=12):
+            sent_bodies.append(req.data.decode("utf-8"))
+            resp = MagicMock()
+            resp.status = 201
+            resp.__enter__.return_value = resp
+            return resp
 
         with patch.dict(
             os.environ,
             {
-                "SMTP_HOST": "smtp.example.com",
-                "SMTP_PORT": "587",
-                "SMTP_FROM": "no-reply@schemesetu.in",
-                "SMTP_USE_TLS": "true",
-                "SMTP_USE_SSL": "false",
+                "SMS_PROVIDER": "twilio",
+                "TWILIO_ACCOUNT_SID": "ACtest",
+                "TWILIO_AUTH_TOKEN": "tokentest",
+                "TWILIO_FROM_NUMBER": "+15005550006",
             },
-        ), patch("smtplib.SMTP", return_value=mock_smtp_instance):
+        ), patch("urllib.request.urlopen", side_effect=fake_urlopen):
             ok_reg = self.client.post(
                 "/api/auth/register",
-                json={"name": "Live SMTP User", "email": "smtp_test@example.com", "password": "password123"},
+                json={"name": "Live SMS User", "phone": "9876501234", "password": "password123"},
             )
             self.assertEqual(ok_reg.status_code, 200)
-            self.assertEqual(len(sent_messages), 1)
+            self.assertEqual(len(sent_bodies), 1)
 
-            # Extract 6-digit code from the delivered email body
             import re
-            m = re.search(r"\b(\d{6})\b", sent_messages[0])
+            import urllib.parse
+            parsed = urllib.parse.parse_qs(sent_bodies[0])
+            m = re.search(r"\b(\d{6})\b", parsed["Body"][0])
             self.assertIsNotNone(m)
             real_code = m.group(1)
 
-            # 5 wrong attempts should invalidate the OTP
             for _ in range(5):
                 wrong = self.client.post(
                     "/api/auth/verify-registration",
-                    json={"identifier": "smtp_test@example.com", "code": "000000"},
+                    json={"identifier": "9876501234", "code": "000000"},
                 )
                 self.assertEqual(wrong.status_code, 401)
 
-            # Even the real code must now be rejected after max attempts
             locked = self.client.post(
                 "/api/auth/verify-registration",
-                json={"identifier": "smtp_test@example.com", "code": real_code},
+                json={"identifier": "9876501234", "code": real_code},
             )
             self.assertEqual(locked.status_code, 401)
 

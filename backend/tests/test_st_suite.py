@@ -45,16 +45,17 @@ class SchemeSetuFullSuite(unittest.TestCase):
         self.assertEqual(self.client.get("/api/schemes").status_code, 200)
         self.assertEqual(self.client.get("/api/schemes/pm-kisan").status_code, 200)
 
-        # ST-02: Start account creation + verify OTP
+        # ST-02: Start account creation + verify phone OTP
         reg = self.client.post(
             "/api/auth/register",
-            json={"name": "Meera Test", "email": "meera@example.com", "password": "password123", "account_type": "applicant"},
+            json={"name": "Meera Test", "phone": "9876543211", "email": "meera@example.com", "password": "password123", "account_type": "applicant"},
         )
         self.assertEqual(reg.status_code, 200)
         self.assertTrue(reg.json()["requires_verification"])
+        self.assertEqual(reg.json()["contacts"], ["9876543211"])
         ver = self.client.post(
             "/api/auth/verify-registration",
-            json={"identifier": "meera@example.com", "code": captured[("meera@example.com", "register")]},
+            json={"identifier": "9876543211", "code": captured[("9876543211", "register")]},
         )
         self.assertEqual(ver.status_code, 200)
         self.assertIn("access_token", ver.json())
@@ -63,26 +64,26 @@ class SchemeSetuFullSuite(unittest.TestCase):
         bad_reg = self.client.post("/api/auth/register", json={"name": "", "password": "123"})
         self.assertEqual(bad_reg.status_code, 422)
 
-        # ST-04: Sign in with valid credentials
-        login = self.client.post("/api/auth/login", json={"identifier": "meera@example.com", "password": "password123"})
+        # ST-04: Sign in with valid credentials (verified phone)
+        login = self.client.post("/api/auth/login", json={"identifier": "9876543211", "password": "password123"})
         self.assertEqual(login.status_code, 200)
 
         # ST-05: Reject invalid sign-in
-        bad_login = self.client.post("/api/auth/login", json={"identifier": "meera@example.com", "password": "wrong"})
+        bad_login = self.client.post("/api/auth/login", json={"identifier": "9876543211", "password": "wrong"})
         self.assertEqual(bad_login.status_code, 401)
 
-        # ST-06: Reset password via OTP
-        otp_req = self.client.post("/api/auth/request-otp", json={"identifier": "meera@example.com", "purpose": "reset"})
+        # ST-06: Reset password via phone OTP
+        otp_req = self.client.post("/api/auth/request-otp", json={"identifier": "9876543211", "purpose": "reset"})
         self.assertEqual(otp_req.status_code, 200)
         self.assertNotIn("demo_otp", otp_req.json())
-        code = captured[("meera@example.com", "reset")]
+        code = captured[("9876543211", "reset")]
         reset = self.client.post(
             "/api/auth/reset-password",
-            json={"identifier": "meera@example.com", "code": code, "new_password": "newpassword123"},
+            json={"identifier": "9876543211", "code": code, "new_password": "newpassword123"},
         )
         self.assertEqual(reset.status_code, 200)
         self.assertEqual(
-            self.client.post("/api/auth/login", json={"identifier": "meera@example.com", "password": "newpassword123"}).status_code,
+            self.client.post("/api/auth/login", json={"identifier": "9876543211", "password": "newpassword123"}).status_code,
             200,
         )
         set_otp_delivery_hook(None)
