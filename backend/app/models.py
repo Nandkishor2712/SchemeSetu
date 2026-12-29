@@ -38,6 +38,22 @@ class User(Base):
     updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
 
     saved_schemes = relationship("SavedScheme", back_populates="user", cascade="all, delete-orphan")
+    login_activities = relationship("LoginActivity", back_populates="user", cascade="all, delete-orphan")
+
+
+class LoginActivity(Base):
+    """Persisted login activity history for each user account."""
+    __tablename__ = "login_activities"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    method = Column(String(32), nullable=False)  # password | otp | registration_otp
+    contact_masked = Column(String(120), nullable=False, default="")
+    ip_address = Column(String(64), nullable=False, default="")
+    user_agent = Column(String(255), nullable=False, default="")
+    created_at = Column(DateTime, default=utcnow)
+
+    user = relationship("User", back_populates="login_activities")
 
 
 class Scheme(Base):

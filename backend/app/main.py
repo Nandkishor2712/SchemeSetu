@@ -42,7 +42,7 @@ from .auth import (
 )
 from .otp_delivery import email_provider_configured, is_production, sms_is_configured, smtp_is_configured
 from .database import Base, SessionLocal, engine, get_db
-from .models import AuditLog, CSCApplicant, FeedbackReport, SavedScheme, Scheme, User
+from .models import AuditLog, CSCApplicant, FeedbackReport, LoginActivity, SavedScheme, Scheme, User
 from .schemas import (
     CSCApplicantCreate,
     CSCApplicantUpdate,
@@ -176,6 +176,30 @@ def _log_audit(db: Session, actor: User, action: str, target_type: str, target_i
     )
 
 
+def _mask_contact(contact: str) -> str:
+    val = (contact or "").strip()
+    if "@" in val:
+        local, dom = val.split("@", 1)
+        return f"{local[:2]}***@{dom}"
+    if len(val) >= 4:
+        return f"******{val[-4:]}"
+    return "***"
+
+
+def _record_login_activity(db: Session, user: User, method: str, contact: str, request: Request) -> None:
+    ip = request.client.host if request.client else "unknown"
+    ua = (request.headers.get("user-agent") or "")[:200]
+    db.add(
+        LoginActivity(
+            user_id=user.id,
+            method=method,
+            contact_masked=_mask_contact(contact),
+            ip_address=ip,
+            user_agent=ua,
+        )
+    )
+
+
 @app.get("/api/health")
 def health_check():
     return {"status": "ok", "service": "SchemeSetu API"}
@@ -271,7 +295,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/verify-registration")
-def verify_registration(payload: OTPVerifyRequest, db: Session = Depends(get_db)):
+def verify_registration(payload: OTPVerifyRequest, request: Request, db: Session = Depends(get_db)):
     norm_contact, channel = normalize_contact(payload.identifier)
     if not verify_otp_record(db, norm_contact, "register", payload.code):
         raise HTTPException(status_code=401, detail="Invalid or expired verification code.")
@@ -286,6 +310,7 @@ def verify_registration(payload: OTPVerifyRequest, db: Session = Depends(get_db)
     elif channel == "phone" and user.phone == norm_contact:
         user.phone_verified = True
     user.is_active = True
+    _record_login_activity(db, user, "registration_otp", norm_contact, request)
     db.commit()
     db.refresh(user)
 
@@ -326,7 +351,7 @@ def change_unverified_contact(payload: ChangeUnverifiedContactRequest, db: Sessi
 
 
 @app.post("/api/auth/login")
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
     norm_ident, channel = normalize_contact(payload.identifier)
     user = db.query(User).filter(
         or_(User.email == norm_ident, User.phone == norm_ident)
@@ -339,6 +364,8 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403, detail="Please verify your email address before signing in with it.")
     if channel == "phone" and not user.phone_verified:
         raise HTTPException(status_code=403, detail="Please verify your phone number before signing in with it.")
+    _record_login_activity(db, user, "password", norm_ident, request)
+    db.commit()
     token = create_access_token(user)
     return {"access_token": token, "user": _serialize_user(user)}
 
@@ -366,7 +393,7 @@ def request_otp(payload: OTPRequest, db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/verify-otp")
-def verify_otp_login(payload: OTPVerifyRequest, db: Session = Depends(get_db)):
+def verify_otp_login(payload: OTPVerifyRequest, request: Request, db: Session = Depends(get_db)):
     norm_ident, channel = normalize_contact(payload.identifier)
     if not verify_otp_record(db, norm_ident, "login", payload.code):
         raise HTTPException(status_code=401, detail="Invalid or expired verification code.")
@@ -379,6 +406,8 @@ def verify_otp_login(payload: OTPVerifyRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403, detail="Email is not verified for this account.")
     if channel == "phone" and not user.phone_verified:
         raise HTTPException(status_code=403, detail="Phone is not verified for this account.")
+    _record_login_activity(db, user, "otp", norm_ident, request)
+    db.commit()
     token = create_access_token(user)
     return {"access_token": token, "user": _serialize_user(user)}
 
@@ -557,6 +586,30 @@ def submit_feedback(payload: FeedbackCreate, db: Session = Depends(get_db)):
 @app.get("/api/profile")
 def get_profile(user: User = Depends(get_current_user)):
     return {"user": _serialize_user(user)}
+
+
+@app.get("/api/profile/login-activity")
+def get_login_activity(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    rows = (
+        db.query(LoginActivity)
+        .filter(LoginActivity.user_id == user.id)
+        .order_by(LoginActivity.created_at.desc())
+        .limit(20)
+        .all()
+    )
+    return {
+        "activities": [
+            {
+                "id": r.id,
+                "method": r.method,
+                "contact_masked": r.contact_masked,
+                "ip_address": r.ip_address,
+                "user_agent": r.user_agent,
+                "created_at": r.created_at.isoformat() if r.created_at else "",
+            }
+            for r in rows
+        ]
+    }
 
 
 @app.put("/api/profile")

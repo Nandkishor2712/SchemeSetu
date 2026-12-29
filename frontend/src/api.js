@@ -80,6 +80,7 @@ export const api = {
   me: () => request('/api/auth/me'),
 
   // User Profile & Saved Schemes
+  getLoginActivity: () => request('/api/profile/login-activity'),
   updateProfile: (payload) =>
     request('/api/profile', { method: 'PUT', body: JSON.stringify(payload) }),
   deleteMyData: () => request('/api/profile/data', { method: 'DELETE' }),

@@ -175,8 +175,10 @@ export default function SchemeDetailPage() {
           <div>
             <h2 style={{ fontSize: '1.05rem', marginBottom: 6 }}>Eligibility Guidance</h2>
             <p style={{ marginTop: 0 }}>{scheme.eligibility_text}</p>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-              Note: This is plain-language guidance, not an official approval guarantee.
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 4 }}>
+              Guidance only — confirm rules on the{' '}
+              <a href={scheme.official_source_url} target="_blank" rel="noreferrer">official source</a>{' '}
+              (last checked {scheme.last_checked_date}).
             </p>
           </div>
           <div>

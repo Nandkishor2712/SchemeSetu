@@ -93,6 +93,14 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         self.assertEqual(ver.status_code, 200)
         self.assertIn("access_token", ver.json())
 
+        # Login activity is recorded in DB and visible in profile
+        act = self.client.get(
+            "/api/profile/login-activity",
+            headers={"Authorization": f"Bearer {ver.json()['access_token']}"},
+        )
+        self.assertEqual(act.status_code, 200)
+        self.assertGreaterEqual(len(act.json()["activities"]), 1)
+
         # Reuse of already-used OTP must fail
         reuse = self.client.post("/api/auth/verify-registration", json={"identifier": "kiran@example.com", "code": email_code})
         self.assertEqual(reuse.status_code, 401)

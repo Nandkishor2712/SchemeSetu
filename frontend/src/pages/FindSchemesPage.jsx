@@ -16,14 +16,26 @@ export default function FindSchemesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadSchemes = () => {
     setLoading(true);
     setError('');
     api.listSchemes({ q, state, category, audience, benefit_type: benefitType, lang })
       .then((res) => setSchemes(res.schemes || []))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err.message || 'Failed to load schemes.'))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadSchemes();
   }, [q, state, category, audience, benefitType, lang]);
+
+  const activeFilters = [
+    q && { key: 'q', label: `Search: "${q}"`, clear: () => setQ('') },
+    state !== 'All' && { key: 'state', label: `State: ${state}`, clear: () => setState('All') },
+    category !== 'All' && { key: 'category', label: `Category: ${category}`, clear: () => setCategory('All') },
+    audience !== 'All' && { key: 'audience', label: `Audience: ${audience.replace(/_/g, ' ')}`, clear: () => setAudience('All') },
+    benefitType !== 'All' && { key: 'benefit', label: `Benefit: ${benefitType}`, clear: () => setBenefitType('All') },
+  ].filter(Boolean);
 
   const clearFilters = () => {
     setQ('');
@@ -143,7 +155,23 @@ export default function FindSchemesPage() {
         </div>
       </div>
 
-      {error && <div className="banner banner-error">{error}</div>}
+      {activeFilters.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
+          <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>Active filters:</span>
+          {activeFilters.map((f) => (
+            <button key={f.key} type="button" className="badge badge-neutral" style={{ cursor: 'pointer', border: '1px solid var(--border)' }} onClick={f.clear}>
+              {f.label} ✕
+            </button>
+          ))}
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" className="banner banner-error" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <span>{error}</span>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={loadSchemes}>Retry</button>
+        </div>
+      )}
       {loading ? (
         <p>Loading schemes...</p>
       ) : schemes.length === 0 ? (
@@ -155,24 +183,26 @@ export default function FindSchemesPage() {
           {schemes.map((s) => (
             <article key={s.id} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
+                <h2 style={{ fontSize: '1.12rem', marginTop: 0, marginBottom: 6 }}>
+                  <Link to={`/schemes/${s.id}`}>{s.name}</Link>
+                </h2>
+                <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 8 }}>
+                  <strong>Who it may help:</strong> {(s.audiences || []).join(', ').replace(/_/g, ' ') || s.category} · {s.states.join(', ')}
+                </div>
+                <p style={{ fontWeight: 600, margin: '0 0 8px' }}>{s.benefit_summary}</p>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
                   <span className="badge badge-neutral">{s.category}</span>
                   <span className="badge badge-neutral">{s.benefit_type}</span>
-                  <span className="badge badge-success">{s.states.join(', ')}</span>
+                  {s.is_overdue_review && <span className="badge badge-danger">Needs review</span>}
                 </div>
-                <h2 style={{ fontSize: '1.15rem', marginTop: 0, marginBottom: 6 }}>
-                  <Link to={`/schemes/${s.id}`}>{s.name}</Link>
-                </h2>
-                <p style={{ color: 'var(--text-muted)', marginTop: 0 }}>{s.summary}</p>
-                <p style={{ fontWeight: 600 }}>{s.benefit_summary}</p>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 10, flexWrap: 'wrap', gap: 8 }}>
-                <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 6, flexWrap: 'wrap', gap: 8 }}>
+                <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   <Calendar size={14} /> {t('lastChecked')}: {s.last_checked_date}
                 </span>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <a href={s.official_source_url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
-                    <ExternalLink size={14} /> Source
+                    <ExternalLink size={14} /> Official Source
                   </a>
                   <Link to={`/schemes/${s.id}`} className="btn btn-primary btn-sm">
                     Details

@@ -8,6 +8,8 @@ export default function MySchemesPage() {
   const { user, lang, t, guestSavedIds, setGuestSavedIds } = useApp();
   const [savedItems, setSavedItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [actionMsg, setActionMsg] = useState('');
+  const [actionErr, setActionErr] = useState('');
 
   const loadData = async () => {
     setLoading(true);
@@ -40,30 +42,54 @@ export default function MySchemesPage() {
   }, [user, lang, guestSavedIds]);
 
   const updateStatus = async (schemeId, status) => {
+    setActionErr('');
+    setActionMsg('');
     if (user) {
-      await api.updateSavedScheme(schemeId, { status });
-      setSavedItems((prev) => prev.map((x) => (x.scheme_id === schemeId ? { ...x, status } : x)));
+      try {
+        await api.updateSavedScheme(schemeId, { status });
+        setSavedItems((prev) => prev.map((x) => (x.scheme_id === schemeId ? { ...x, status } : x)));
+        setActionMsg(`Status updated to "${status}".`);
+      } catch (err) {
+        setActionErr(err.message || 'Could not save status. Please retry.');
+      }
     }
   };
 
   const toggleDoc = async (schemeId, docId, currentDocs) => {
+    setActionErr('');
+    setActionMsg('');
     const next = currentDocs.includes(docId)
       ? currentDocs.filter((d) => d !== docId)
       : [...currentDocs, docId];
+    const prevItems = savedItems;
     setSavedItems((prev) =>
       prev.map((x) => (x.scheme_id === schemeId ? { ...x, checked_documents: next } : x))
     );
     if (user) {
-      await api.updateSavedScheme(schemeId, { checked_documents: next });
+      try {
+        await api.updateSavedScheme(schemeId, { checked_documents: next });
+        setActionMsg('Checklist progress saved.');
+      } catch (err) {
+        setSavedItems(prevItems);
+        setActionErr(err.message || 'Could not save checklist. Please retry.');
+      }
     }
   };
 
   const removeScheme = async (schemeId) => {
+    setActionErr('');
+    setActionMsg('');
     if (user) {
-      await api.removeSavedScheme(schemeId);
-      setSavedItems((prev) => prev.filter((x) => x.scheme_id !== schemeId));
+      try {
+        await api.removeSavedScheme(schemeId);
+        setSavedItems((prev) => prev.filter((x) => x.scheme_id !== schemeId));
+        setActionMsg('Scheme removed from My Schemes.');
+      } catch (err) {
+        setActionErr(err.message || 'Could not remove scheme. Please retry.');
+      }
     } else {
       setGuestSavedIds((prev) => prev.filter((id) => id !== schemeId));
+      setActionMsg('Scheme removed from your device list.');
     }
   };
 
@@ -77,6 +103,14 @@ export default function MySchemesPage() {
           </button>
         )}
       </div>
+
+      {actionErr && (
+        <div role="alert" className="banner banner-error no-print" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <span>{actionErr}</span>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={loadData}>Retry</button>
+        </div>
+      )}
+      {actionMsg && <div role="status" className="banner banner-success no-print">{actionMsg}</div>}
 
       {!user && (
         <div className="banner banner-info no-print">

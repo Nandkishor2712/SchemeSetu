@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, SkipForward, ShieldCheck, HelpCircle, Volume2, RotateCcw } from 'lucide-react';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Check, SkipForward, ShieldCheck, HelpCircle, Volume2, RotateCcw, Users } from 'lucide-react';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
 
@@ -16,6 +16,7 @@ export default function EligibilityCheckPage() {
     setHasCompletedCheck,
     familyProfiles,
     activeProfileId,
+    switchFamilyProfile,
     user,
   } = useApp();
   const [questions, setQuestions] = useState([]);
@@ -75,6 +76,7 @@ export default function EligibilityCheckPage() {
 
   const currentQ = questions[currentIndex];
   const progress = questions.length > 0 ? Math.round(((currentIndex + 1) / questions.length) * 100) : 100;
+  const remainingCount = Math.max(0, questions.length - (currentIndex + 1));
   const activeProfile = familyProfiles.find((p) => p.id === activeProfileId);
   const isSensitiveQ = currentQ && ['annual_income_band', 'is_widow', 'has_disability', 'category'].includes(currentQ.field);
 
@@ -156,11 +158,27 @@ export default function EligibilityCheckPage() {
 
   return (
     <div className="container" style={{ maxWidth: 680 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-        <h1 style={{ margin: 0 }}>{t('navCheck')}</h1>
-        {activeProfile && (
-          <span className="badge badge-neutral">Checking for: {activeProfile.label}</span>
-        )}
+      <h1 style={{ marginTop: 0, marginBottom: 10 }}>{t('navCheck')}</h1>
+      <div className="card" style={{ padding: '12px 14px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Users size={18} color="var(--primary)" />
+          <label htmlFor="elig-profile-switch" style={{ fontWeight: 600 }}>Checking for:</label>
+          <select
+            id="elig-profile-switch"
+            className="select"
+            style={{ width: 'auto', minHeight: 38 }}
+            value={activeProfileId}
+            onChange={(e) => {
+              switchFamilyProfile(e.target.value);
+              setCurrentIndex(0);
+            }}
+          >
+            {familyProfiles.map((fp) => (
+              <option key={fp.id} value={fp.id}>{fp.label}</option>
+            ))}
+          </select>
+        </div>
+        <Link to="/profile" style={{ fontSize: '0.88rem' }}>Manage family profiles</Link>
       </div>
       <div className="banner banner-info" style={{ fontSize: '0.92rem' }}>
         <ShieldCheck size={18} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -271,7 +289,7 @@ export default function EligibilityCheckPage() {
                 <SkipForward size={16} /> {t('skip')}
               </button>
               <button type="button" className="btn btn-primary" onClick={handleSeeMatches}>
-                {t('seeMatches')} <ArrowRight size={16} />
+                See matches with current answers {remainingCount > 0 ? `(${remainingCount} left)` : ''} <ArrowRight size={16} />
               </button>
             </div>
           </div>

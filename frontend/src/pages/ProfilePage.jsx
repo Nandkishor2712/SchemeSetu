@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { User, LogOut, Trash2, Users, Plus, ShieldCheck } from 'lucide-react';
 import { api, setToken } from '../api';
 import { useApp } from '../context/AppContext';
@@ -20,7 +20,11 @@ export default function ProfilePage() {
     addFamilyProfile,
   } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
   const [newDepLabel, setNewDepLabel] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState(() => localStorage.getItem('schemesetu_avatar') || '');
+  const [avatarMsg, setAvatarMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   // Auth form state
   const [authMode, setAuthMode] = useState('login'); // login | register | verify_reg | otp | reset
@@ -45,6 +49,15 @@ export default function ProfilePage() {
   const [newAppName, setNewAppName] = useState('');
   const [newAppScheme, setNewAppScheme] = useState('widow-pension-nsap');
   const [consentChecked, setConsentChecked] = useState(false);
+  const [loginActivities, setLoginActivities] = useState([]);
+
+  useEffect(() => {
+    if (user) {
+      api.getLoginActivity().then((res) => setLoginActivities(res.activities || [])).catch(() => {});
+    } else {
+      setLoginActivities([]);
+    }
+  }, [user]);
 
   useEffect(() => {
     if (cooldownSec <= 0) return;
@@ -58,20 +71,47 @@ export default function ProfilePage() {
     }
   }, [user, cscMode]);
 
+  const redirectAfterSignIn = (signedInUser) => {
+    if (signedInUser?.role === 'admin' || signedInUser?.role === 'reviewer') {
+      navigate('/admin');
+    } else if (location.state?.from) {
+      navigate(location.state.from);
+    } else {
+      navigate('/');
+    }
+  };
+
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthErr('');
     setAuthMsg('');
+    setFieldErrors({});
+    if (isSendingOtp) return;
+
+    const nextFieldErrors = {};
+    if (authMode === 'register') {
+      if (!name.trim()) nextFieldErrors.name = 'Please enter your full name.';
+      if (!regEmail.trim() && !regPhone.trim()) nextFieldErrors.contact = 'Please enter an email address or phone number.';
+      if (password.length < 6) nextFieldErrors.password = 'Password must be at least 6 characters.';
+    } else if (authMode === 'login') {
+      if (!identifier.trim()) nextFieldErrors.identifier = 'Please enter your email or phone number.';
+      if (!password) nextFieldErrors.password = 'Please enter your password.';
+    } else if (authMode === 'verify_reg' || authMode === 'otp' || authMode === 'reset') {
+      if (!otpCode.trim()) nextFieldErrors.otpCode = 'Please enter the 6-digit verification code.';
+    }
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors);
+      return;
+    }
+
     try {
+      setIsSendingOtp(true);
       if (authMode === 'login') {
         const res = await api.login(identifier, password);
         setToken(res.access_token);
         setUser(res.user);
-        if (res.user?.role === 'admin' || res.user?.role === 'reviewer') {
-          navigate('/admin');
-        }
+        redirectAfterSignIn(res.user);
       } else if (authMode === 'register') {
-        setIsSendingOtp(true);
         const res = await api.register({
           name,
           email: regEmail.trim() || null,
@@ -89,10 +129,12 @@ export default function ProfilePage() {
         const res = await api.verifyRegistration(verifyTarget, otpCode);
         setToken(res.access_token);
         setUser(res.user);
+        redirectAfterSignIn(res.user);
       } else if (authMode === 'otp') {
         const res = await api.verifyOtp(identifier, otpCode);
         setToken(res.access_token);
         setUser(res.user);
+        redirectAfterSignIn(res.user);
       } else if (authMode === 'reset') {
         const res = await api.resetPassword(identifier, otpCode, password);
         setAuthMsg(res.message);
@@ -226,8 +268,16 @@ export default function ProfilePage() {
             <button type="button" className={`btn btn-sm ${authMode === 'reset' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setAuthMode('reset')}>Reset Password</button>
           </div>
 
+          <div style={{ marginBottom: 12, fontSize: '0.92rem', color: 'var(--text-muted)' }}>
+            {authMode === 'login' && 'Sign in with your verified email or phone number and password.'}
+            {authMode === 'register' && 'Create a new account. We will send a 6-digit verification code to your email address (check Spam/Promotions if it does not arrive within 1 minute, or use Resend Code after 30s).'}
+            {authMode === 'otp' && 'Sign in without a password using a 6-digit one-time code sent to your verified email or phone.'}
+            {authMode === 'reset' && 'Forgot your password? Request a 6-digit code to set a new password.'}
+            {authMode === 'verify_reg' && 'Complete verification below to activate your account. If the code does not arrive, check Spam or resend after the cooldown.'}
+          </div>
+
           {authErr && (
-            <div className="banner banner-error" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+            <div role="alert" aria-live="polite" className="banner banner-error" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
               <span>{authErr}</span>
               {authMode === 'login' && authErr.toLowerCase().includes('not activated') && identifier.trim() && (
                 <button
@@ -245,9 +295,14 @@ export default function ProfilePage() {
               )}
             </div>
           )}
-          {authMsg && <div className="banner banner-success">{authMsg}</div>}
+          {authMsg && <div role="status" aria-live="polite" className="banner banner-success">{authMsg}</div>}
 
-          <form onSubmit={handleAuthSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <form onSubmit={handleAuthSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {fieldErrors.name && <div role="alert" style={{ color: 'var(--danger)', fontSize: '0.88rem' }}>{fieldErrors.name}</div>}
+            {fieldErrors.contact && <div role="alert" style={{ color: 'var(--danger)', fontSize: '0.88rem' }}>{fieldErrors.contact}</div>}
+            {fieldErrors.identifier && <div role="alert" style={{ color: 'var(--danger)', fontSize: '0.88rem' }}>{fieldErrors.identifier}</div>}
+            {fieldErrors.otpCode && <div role="alert" style={{ color: 'var(--danger)', fontSize: '0.88rem' }}>{fieldErrors.otpCode}</div>}
+            {fieldErrors.password && <div role="alert" style={{ color: 'var(--danger)', fontSize: '0.88rem' }}>{fieldErrors.password}</div>}
             {authMode === 'register' && (
               <>
                 <div>
@@ -394,15 +449,67 @@ export default function ProfilePage() {
                     <ShieldCheck size={16} /> Open Admin Area
                   </Link>
                 )}
-                <button type="button" className="btn btn-secondary btn-sm" onClick={signOut}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    signOut();
+                    navigate('/');
+                  }}
+                >
                   <LogOut size={16} /> Sign Out
                 </button>
               </div>
             </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 14 }}>
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Profile avatar" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border)' }} />
+              ) : (
+                <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '1.2rem' }}>
+                  {(user.name || 'U').charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                  {avatarUrl ? 'Change Photo' : 'Add Photo'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const dataUrl = String(reader.result || '');
+                        setAvatarUrl(dataUrl);
+                        localStorage.setItem('schemesetu_avatar', dataUrl);
+                        setAvatarMsg('Profile photo updated on this device.');
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                </label>
+                {avatarUrl && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      setAvatarUrl('');
+                      localStorage.removeItem('schemesetu_avatar');
+                      setAvatarMsg('Profile photo removed.');
+                    }}
+                  >
+                    Remove Photo
+                  </button>
+                )}
+              </div>
+            </div>
+            {avatarMsg && <div role="status" className="banner banner-success" style={{ marginBottom: 12 }}>{avatarMsg}</div>}
           </div>
 
           <div className="card">
-            <h2 style={{ marginTop: 0 }}>Language & Privacy Controls</h2>
+            <h2 style={{ marginTop: 0 }}>Language &amp; Privacy Controls</h2>
             {authMsg && <div className="banner banner-success">{authMsg}</div>}
             <div style={{ marginBottom: 14 }}>
               <label className="field-label" htmlFor="pref-lang">Preferred Language</label>
@@ -450,6 +557,26 @@ export default function ProfilePage() {
                 <Trash2 size={15} /> Delete My Saved Data
               </button>
             </div>
+          </div>
+
+          <div className="card">
+            <h2 style={{ marginTop: 0 }}>Recent Login Activity</h2>
+            {loginActivities.length === 0 ? (
+              <p style={{ color: 'var(--text-muted)', margin: 0 }}>No login activity recorded yet.</p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {loginActivities.map((act) => (
+                  <div key={act.id} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: '0.9rem' }}>
+                    <div>
+                      <strong>{act.method.toUpperCase()}</strong> ({act.contact_masked}) · IP: <code>{act.ip_address}</code>
+                    </div>
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      {act.created_at ? new Date(act.created_at).toLocaleString() : ''}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* CSC Assisted Mode */}
