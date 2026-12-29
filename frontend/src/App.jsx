@@ -86,7 +86,7 @@ function AppShell() {
     setStatusText('Ready');
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const minTotalMs = reducedMotion ? 500 : 5000;
+    const minTotalMs = reducedMotion ? 500 : 7000;
     const elapsed = Date.now() - startedAt;
     const holdMs = Math.max(250, minTotalMs - elapsed);
     const fadeMs = reducedMotion ? 0 : 350;
