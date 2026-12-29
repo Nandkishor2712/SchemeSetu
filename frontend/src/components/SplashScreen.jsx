@@ -1,6 +1,14 @@
 import React from 'react';
 
-export default function SplashScreen({ leaving, statusText, completedSteps, totalSteps, error, onRetry }) {
+export default function SplashScreen({
+  leaving,
+  statusText,
+  completedSteps,
+  totalSteps,
+  isIndeterminate,
+  error,
+  onRetry,
+}) {
   const pct = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
 
   return (
@@ -18,10 +26,8 @@ export default function SplashScreen({ leaving, statusText, completedSteps, tota
           fill="none"
           aria-hidden="true"
         >
-          {/* Left & Right Pillars */}
           <rect x="14" y="34" width="8" height="22" rx="2" fill="#2dd4bf" />
           <rect x="90" y="34" width="8" height="22" rx="2" fill="#2dd4bf" />
-          {/* Bridge Arches Forming from Both Sides */}
           <path
             d="M18 36 C28 14, 44 14, 56 28"
             stroke="#5eead4"
@@ -36,7 +42,6 @@ export default function SplashScreen({ leaving, statusText, completedSteps, tota
             strokeLinecap="round"
             className="splash-bridge-right"
           />
-          {/* Connecting Deck */}
           <path
             d="M8 38 L104 38"
             stroke="#ffffff"
@@ -44,7 +49,6 @@ export default function SplashScreen({ leaving, statusText, completedSteps, tota
             strokeLinecap="round"
             className="splash-bridge-deck"
           />
-          {/* Center Keystone */}
           <circle cx="56" cy="28" r="4" fill="#fbbf24" />
         </svg>
 
@@ -55,22 +59,30 @@ export default function SplashScreen({ leaving, statusText, completedSteps, tota
           Find support. Know your next step.
         </p>
 
+        <div
+          className="splash-progress-track"
+          role="progressbar"
+          aria-label="Startup progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={isIndeterminate && !error ? undefined : pct}
+          aria-valuetext={`${statusText} (${pct}%)`}
+        >
+          <div className="splash-progress-fill" style={{ width: `${pct}%` }} />
+          {isIndeterminate && !error && <div className="splash-progress-indeterminate" aria-hidden="true" />}
+        </div>
+
         {error ? (
-          <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+          <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
             <div style={{ color: '#fecaca', fontSize: '0.92rem' }}>{error}</div>
             <button type="button" className="btn btn-primary btn-sm" onClick={onRetry}>
               Retry
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 4 }}>
-            <div className="splash-progress-track" aria-hidden="true">
-              <div className="splash-progress-fill" style={{ width: `${pct}%` }} />
-            </div>
-            <span style={{ fontSize: '0.84rem', color: '#94a3b8' }}>
-              {statusText} ({completedSteps}/{totalSteps})
-            </span>
-          </div>
+          <span style={{ fontSize: '0.84rem', color: '#94a3b8' }}>
+            {statusText} · {isIndeterminate ? 'Working...' : `${pct}%`}
+          </span>
         )}
       </div>
     </div>

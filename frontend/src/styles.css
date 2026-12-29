@@ -97,8 +97,9 @@
 }
 
 .splash-progress-track {
-  width: 180px;
-  height: 4px;
+  position: relative;
+  width: 220px;
+  height: 6px;
   background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
   overflow: hidden;
@@ -107,7 +108,21 @@
 .splash-progress-fill {
   height: 100%;
   background: #2dd4bf;
-  transition: width 0.25s ease;
+  transition: width 0.3s ease;
+}
+
+.splash-progress-indeterminate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: splashIndeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes splashIndeterminate {
+  0% { left: -40%; }
+  100% { left: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -116,10 +131,14 @@
   }
   .splash-bridge-left,
   .splash-bridge-right,
-  .splash-bridge-deck {
+  .splash-bridge-deck,
+  .splash-progress-indeterminate {
     stroke-dasharray: none;
     stroke-dashoffset: 0;
     animation: none;
+  }
+  .splash-progress-indeterminate {
+    display: none;
   }
 }
 

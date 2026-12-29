@@ -14,58 +14,87 @@ import HelpPage from './pages/HelpPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
 
+function withTimeout(promise, ms, msg) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(msg)), ms)),
+  ]);
+}
+
 function AppShell() {
-  const { authLoading } = useApp();
+  const { authLoading, lang } = useApp();
   const [hasBooted, setHasBooted] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [apiReady, setApiReady] = useState(false);
+  const [completedSteps, setCompletedSteps] = useState(1); // Step 1: App shell mounted
+  const [statusText, setStatusText] = useState('Connecting to SchemeSetu...');
+  const [isIndeterminate, setIsIndeterminate] = useState(false);
   const [initError, setInitError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [dataReady, setDataReady] = useState(false);
 
   useEffect(() => {
     if (hasBooted) return;
     let active = true;
     setInitError('');
-    setApiReady(false);
+    setDataReady(false);
+    setCompletedSteps(1);
+    setStatusText('Connecting to SchemeSetu...');
+    setIsIndeterminate(false);
 
-    const startedAt = Date.now();
-    const minDisplayMs = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 150 : 650;
+    // Show indeterminate shimmer if a network step takes >350ms
+    const slowTimer = setTimeout(() => {
+      if (active) setIsIndeterminate(true);
+    }, 350);
 
-    Promise.race([
-      api.health(),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Server startup timed out. Please retry.')), 6000)
-      ),
-    ])
-      .then(() => {
+    (async () => {
+      try {
+        await withTimeout(api.health(), 6000, 'Could not reach SchemeSetu server. Please retry.');
         if (!active) return;
-        setApiReady(true);
-        const elapsed = Date.now() - startedAt;
-        const remaining = Math.max(0, minDisplayMs - elapsed);
-        setTimeout(() => {
-          if (!active) return;
-          setLeaving(true);
-          setTimeout(() => {
-            if (active) setHasBooted(true);
-          }, 320);
-        }, remaining);
-      })
-      .catch((err) => {
+        setCompletedSteps(2);
+        setStatusText('Loading scheme catalogue...');
+
+        await withTimeout(
+          api.listSchemes({ popular: true, lang }),
+          6000,
+          'Could not load scheme catalogue. Please retry.'
+        );
         if (!active) return;
-        setInitError(err.message || 'Unable to connect to SchemeSetu.');
-      });
+        setCompletedSteps(3);
+        setStatusText('Restoring session...');
+        setDataReady(true);
+      } catch (err) {
+        if (!active) return;
+        setIsIndeterminate(false);
+        setInitError(err.message || 'Unable to initialize SchemeSetu.');
+      } finally {
+        clearTimeout(slowTimer);
+      }
+    })();
 
     return () => {
       active = false;
+      clearTimeout(slowTimer);
     };
   }, [attempt, hasBooted]);
 
-  const completedSteps = (apiReady ? 1 : 0) + (!authLoading ? 1 : 0);
-  const statusText = apiReady
-    ? authLoading
-      ? 'Restoring session...'
-      : 'Ready'
-    : 'Connecting to SchemeSetu...';
+  useEffect(() => {
+    if (hasBooted || initError || !dataReady || authLoading) return;
+    setCompletedSteps(4);
+    setIsIndeterminate(false);
+    setStatusText('Ready');
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const holdMs = reducedMotion ? 120 : 280;
+    const fadeMs = reducedMotion ? 0 : 320;
+
+    const t1 = setTimeout(() => {
+      setLeaving(true);
+      const t2 = setTimeout(() => setHasBooted(true), fadeMs);
+      return () => clearTimeout(t2);
+    }, holdMs);
+
+    return () => clearTimeout(t1);
+  }, [hasBooted, initError, dataReady, authLoading]);
 
   return (
     <BrowserRouter>
@@ -74,7 +103,8 @@ function AppShell() {
           leaving={leaving}
           statusText={statusText}
           completedSteps={completedSteps}
-          totalSteps={2}
+          totalSteps={4}
+          isIndeterminate={isIndeterminate}
           error={initError}
           onRetry={() => setAttempt((a) => a + 1)}
         />
