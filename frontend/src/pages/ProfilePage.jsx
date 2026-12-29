@@ -50,14 +50,22 @@ export default function ProfilePage() {
   const [newAppScheme, setNewAppScheme] = useState('widow-pension-nsap');
   const [consentChecked, setConsentChecked] = useState(false);
   const [loginActivities, setLoginActivities] = useState([]);
+  const [editingProfileName, setEditingProfileName] = useState(false);
+  const [draftName, setDraftName] = useState('');
+  const [editingDetails, setEditingDetails] = useState(false);
+  const [draftDetails, setDraftDetails] = useState({});
+  const [detailsMsg, setDetailsMsg] = useState('');
+  const [savedCount, setSavedCount] = useState(0);
 
   useEffect(() => {
     if (user) {
       api.getLoginActivity().then((res) => setLoginActivities(res.activities || [])).catch(() => {});
+      api.listMySchemes(lang).then((res) => setSavedCount((res.saved_schemes || []).length)).catch(() => {});
     } else {
       setLoginActivities([]);
+      setSavedCount(0);
     }
-  }, [user]);
+  }, [user, lang]);
 
   useEffect(() => {
     if (cooldownSec <= 0) return;
@@ -207,50 +215,72 @@ export default function ProfilePage() {
     setApplicants((prev) => prev.map((a) => (a.id === appId ? { ...a, status } : a)));
   };
 
+  const roleLabelMap = {
+    applicant: 'Citizen / Applicant',
+    guardian: 'Parent or Guardian',
+    csc_operator: 'CSC Operator / Helper',
+    reviewer: 'Scheme Content Reviewer',
+    admin: 'Admin',
+  };
+
+  const detailLabels = {
+    age_group: { under_18: 'Under 18', '18_25': '18 – 25 years', '26_40': '26 – 40 years', '41_59': '41 – 59 years', '60_plus': '60 years or older' },
+    occupation: { student: 'Student', farmer: 'Farmer / Agricultural worker', worker: 'Daily-wage / Unorganised worker', entrepreneur: 'Small business / Self-employed', homemaker_or_retired: 'Homemaker / Retired' },
+    annual_income_band: { below_1l: 'Below ₹1,00,000', '1l_to_2_5l': '₹1,00,000 – ₹2,50,000', '2_5l_to_5l': '₹2,50,000 – ₹5,00,000', above_5l: 'Above ₹5,00,000' },
+    category: { general: 'General', obc: 'OBC', sc_st: 'SC / ST', ews: 'EWS', prefer_not_to_say: 'Prefer not to say' },
+  };
+
+  const activeProfileObj = familyProfiles.find((p) => p.id === activeProfileId);
+
   return (
     <div className="container" style={{ maxWidth: 820 }}>
-      <h1 style={{ marginTop: 0 }}>{t('navProfile')}</h1>
+      <h1 style={{ marginTop: 0, marginBottom: 4 }}>My Details &amp; Saved Support</h1>
+      <p style={{ marginTop: 0, color: 'var(--text-muted)', marginBottom: 16 }}>
+        Browse schemes freely without filling in every field. Dependent profiles stay separate.
+      </p>
 
-      <div className="card" style={{ marginBottom: 16 }}>
-        <h2 style={{ marginTop: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Users size={18} /> Family & Dependent Profiles (Separate & Private)
-        </h2>
-        <p style={{ marginTop: 0, color: 'var(--text-muted)', fontSize: '0.92rem' }}>
-          Search and save schemes separately for yourself, a child, or a senior parent without mixing answers.
-        </p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-          {familyProfiles.map((fp) => (
-            <button
-              key={fp.id}
-              type="button"
-              className={`btn btn-sm ${fp.id === activeProfileId ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => switchFamilyProfile(fp.id)}
-            >
-              {fp.label}
+      {!user && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h2 style={{ marginTop: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Users size={18} /> Family &amp; Dependent Profiles (Separate &amp; Private)
+          </h2>
+          <p style={{ marginTop: 0, color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+            Search and save schemes separately for yourself, a child, or a senior parent without mixing answers.
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            {familyProfiles.map((fp) => (
+              <button
+                key={fp.id}
+                type="button"
+                className={`btn btn-sm ${fp.id === activeProfileId ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => switchFamilyProfile(fp.id)}
+              >
+                {fp.label}
+              </button>
+            ))}
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newDepLabel.trim()) return;
+              addFamilyProfile(newDepLabel.trim());
+              setNewDepLabel('');
+            }}
+            style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+          >
+            <input
+              className="input"
+              style={{ flex: '1 1 200px' }}
+              placeholder="Add dependent profile (e.g., Child / Parent)"
+              value={newDepLabel}
+              onChange={(e) => setNewDepLabel(e.target.value)}
+            />
+            <button type="submit" className="btn btn-secondary btn-sm">
+              <Plus size={15} /> Add Profile
             </button>
-          ))}
+          </form>
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!newDepLabel.trim()) return;
-            addFamilyProfile(newDepLabel.trim());
-            setNewDepLabel('');
-          }}
-          style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
-        >
-          <input
-            className="input"
-            style={{ flex: '1 1 200px' }}
-            placeholder="Add dependent profile (e.g., Child / Parent)"
-            value={newDepLabel}
-            onChange={(e) => setNewDepLabel(e.target.value)}
-          />
-          <button type="submit" className="btn btn-secondary btn-sm">
-            <Plus size={15} /> Add Profile
-          </button>
-        </form>
-      </div>
+      )}
 
       {!user ? (
         <div className="card">
@@ -434,43 +464,61 @@ export default function ProfilePage() {
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-              <div>
-                <h2 style={{ margin: '0 0 4px' }}>{user.name}</h2>
-                <div style={{ color: 'var(--text-muted)' }}>
-                  {user.email || user.phone} · Role: <strong>{user.role}</strong>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                {(user.role === 'admin' || user.role === 'reviewer') && (
-                  <Link to="/admin" className="btn btn-primary btn-sm">
-                    <ShieldCheck size={16} /> Open Admin Area
-                  </Link>
+          {/* 1. Top Section: Photo, Name, Account Type, Edit Profile, Family Switcher */}
+          <section className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="Profile avatar" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border)' }} />
+                ) : (
+                  <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '1.35rem' }}>
+                    {(user.name || 'U').charAt(0).toUpperCase()}
+                  </div>
                 )}
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    signOut();
-                    navigate('/');
-                  }}
-                >
-                  <LogOut size={16} /> Sign Out
-                </button>
-              </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 14 }}>
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Profile avatar" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border)' }} />
-              ) : (
-                <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '1.2rem' }}>
-                  {(user.name || 'U').charAt(0).toUpperCase()}
+                <div>
+                  {editingProfileName ? (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        if (!draftName.trim()) return;
+                        const res = await api.updateProfile({ name: draftName.trim() });
+                        setUser(res.user);
+                        setEditingProfileName(false);
+                        setAuthMsg('Profile name updated.');
+                      }}
+                      style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
+                    >
+                      <input className="input" style={{ width: 'auto' }} value={draftName} onChange={(e) => setDraftName(e.target.value)} aria-label="Full Name" />
+                      <button type="submit" className="btn btn-primary btn-sm">Save</button>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingProfileName(false)}>Cancel</button>
+                    </form>
+                  ) : (
+                    <>
+                      <h2 style={{ margin: '0 0 4px' }}>{user.name}</h2>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                        <span className="badge badge-neutral">{roleLabelMap[user.role] || user.role}</span>
+                        <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{user.email || user.phone}</span>
+                      </div>
+                    </>
+                  )}
                 </div>
-              )}
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {!editingProfileName && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      setDraftName(user.name || '');
+                      setEditingProfileName(true);
+                    }}
+                  >
+                    Edit profile
+                  </button>
+                )}
                 <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
-                  {avatarUrl ? 'Change Photo' : 'Add Photo'}
+                  {avatarUrl ? 'Edit photo' : 'Add photo'}
                   <input
                     type="file"
                     accept="image/*"
@@ -499,17 +547,219 @@ export default function ProfilePage() {
                       setAvatarMsg('Profile photo removed.');
                     }}
                   >
-                    Remove Photo
+                    Remove photo
                   </button>
+                )}
+                {(user.role === 'admin' || user.role === 'reviewer') && (
+                  <Link to="/admin" className="btn btn-primary btn-sm">
+                    <ShieldCheck size={16} /> Admin Console
+                  </Link>
                 )}
               </div>
             </div>
-            {avatarMsg && <div role="status" className="banner banner-success" style={{ marginBottom: 12 }}>{avatarMsg}</div>}
-          </div>
+            {avatarMsg && <div role="status" className="banner banner-success" style={{ marginTop: 12, marginBottom: 0 }}>{avatarMsg}</div>}
 
-          <div className="card">
-            <h2 style={{ marginTop: 0 }}>Language &amp; Privacy Controls</h2>
-            {authMsg && <div className="banner banner-success">{authMsg}</div>}
+            <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+              <div style={{ fontWeight: 600, marginBottom: 8, fontSize: '0.92rem' }}>
+                Profile switcher (keep dependent details separate):
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                {familyProfiles.map((fp) => (
+                  <button
+                    key={fp.id}
+                    type="button"
+                    className={`btn btn-sm ${fp.id === activeProfileId ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => switchFamilyProfile(fp.id)}
+                  >
+                    {fp.label}
+                  </button>
+                ))}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!newDepLabel.trim()) return;
+                    addFamilyProfile(newDepLabel.trim());
+                    setNewDepLabel('');
+                  }}
+                  style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
+                >
+                  <input
+                    className="input"
+                    style={{ width: 170, minHeight: 38 }}
+                    placeholder="+ Child / Parent"
+                    value={newDepLabel}
+                    onChange={(e) => setNewDepLabel(e.target.value)}
+                  />
+                  <button type="submit" className="btn btn-secondary btn-sm">Add</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. My Details (Readable Rows + Edit) */}
+          <section className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+              <h2 style={{ margin: 0 }}>My Details ({activeProfileObj?.label || 'My Profile'})</h2>
+              {!editingDetails && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setDraftDetails({ ...profileAnswers });
+                    setEditingDetails(true);
+                    setDetailsMsg('');
+                  }}
+                >
+                  Edit
+                </button>
+              )}
+            </div>
+
+            {detailsMsg && <div role="status" className="banner banner-success">{detailsMsg}</div>}
+
+            {editingDetails ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setProfileAnswers(draftDetails);
+                  if (activeProfileId === 'self') {
+                    await api.updateProfile({ profile_data: draftDetails }).catch(() => {});
+                  }
+                  setEditingDetails(false);
+                  setDetailsMsg('Details saved.');
+                }}
+                style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+              >
+                <div className="grid-2">
+                  <div>
+                    <label className="field-label" htmlFor="det-age">Age group</label>
+                    <select id="det-age" className="select" value={draftDetails.age_group || ''} onChange={(e) => setDraftDetails({ ...draftDetails, age_group: e.target.value })}>
+                      <option value="">Not specified</option>
+                      <option value="under_18">Under 18</option>
+                      <option value="18_25">18 – 25 years</option>
+                      <option value="26_40">26 – 40 years</option>
+                      <option value="41_59">41 – 59 years</option>
+                      <option value="60_plus">60 years or older</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="field-label" htmlFor="det-state">State or Union Territory</label>
+                    <input id="det-state" className="input" value={draftDetails.state || ''} onChange={(e) => setDraftDetails({ ...draftDetails, state: e.target.value })} placeholder="e.g. Maharashtra" />
+                  </div>
+                  <div>
+                    <label className="field-label" htmlFor="det-occ">Occupation or situation</label>
+                    <select id="det-occ" className="select" value={draftDetails.occupation || ''} onChange={(e) => setDraftDetails({ ...draftDetails, occupation: e.target.value })}>
+                      <option value="">Not specified</option>
+                      <option value="student">Student</option>
+                      <option value="farmer">Farmer / Agricultural worker</option>
+                      <option value="worker">Daily-wage / Unorganised worker</option>
+                      <option value="entrepreneur">Small business / Self-employed</option>
+                      <option value="homemaker_or_retired">Homemaker / Retired</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="field-label" htmlFor="det-inc">Income range (optional)</label>
+                    <select id="det-inc" className="select" value={draftDetails.annual_income_band || ''} onChange={(e) => setDraftDetails({ ...draftDetails, annual_income_band: e.target.value })}>
+                      <option value="">Prefer not to say / Skip</option>
+                      <option value="below_1l">Below ₹1,00,000</option>
+                      <option value="1l_to_2_5l">₹1,00,000 – ₹2,50,000</option>
+                      <option value="2_5l_to_5l">₹2,50,000 – ₹5,00,000</option>
+                      <option value="above_5l">Above ₹5,00,000</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="field-label" htmlFor="det-cat">Category (optional)</label>
+                    <select id="det-cat" className="select" value={draftDetails.category || ''} onChange={(e) => setDraftDetails({ ...draftDetails, category: e.target.value })}>
+                      <option value="prefer_not_to_say">Prefer not to say</option>
+                      <option value="general">General</option>
+                      <option value="obc">OBC</option>
+                      <option value="sc_st">SC / ST</option>
+                      <option value="ews">EWS</option>
+                    </select>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="submit" className="btn btn-primary btn-sm">Save</button>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingDetails(false)}>Cancel</button>
+                </div>
+              </form>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Age group</span>
+                  <strong>{detailLabels.age_group[profileAnswers.age_group] || 'Not provided'}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>State or Union Territory</span>
+                  <strong>{profileAnswers.state || 'Not provided'}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Occupation or situation</span>
+                  <strong>{detailLabels.occupation[profileAnswers.occupation] || 'Not provided'}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Income range</span>
+                  <strong>{detailLabels.annual_income_band[profileAnswers.annual_income_band] || 'Optional — not provided'}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Category (optional)</span>
+                  <strong>{detailLabels.category[profileAnswers.category] || 'Prefer not to say'}</strong>
+                </div>
+              </div>
+            )}
+
+            <p style={{ marginTop: 12, marginBottom: 0, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+              Why we ask: Income and category are only used when a scheme's official rules require them. We never ask for Aadhaar or bank details to build your profile.
+            </p>
+          </section>
+
+          {/* 3. My SchemeSetu Activity */}
+          <section className="card">
+            <h2 style={{ marginTop: 0 }}>My SchemeSetu Activity</h2>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+              <Link to="/my-schemes" className="btn btn-primary btn-sm">
+                Saved Schemes &amp; Checklists ({savedCount})
+              </Link>
+              <Link to="/check" state={{ edit: true }} className="btn btn-secondary btn-sm">
+                Eligibility Answers
+              </Link>
+              <Link to="/matches" className="btn btn-secondary btn-sm">
+                View Matches
+              </Link>
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 14 }}>
+              <input
+                type="checkbox"
+                checked={Boolean(user.notifications_enabled)}
+                onChange={(e) => {
+                  const enabled = e.target.checked;
+                  setUser((prev) => ({ ...prev, notifications_enabled: enabled }));
+                  api.updateProfile({ notifications_enabled: enabled }).catch(() => {});
+                }}
+                style={{ width: 18, height: 18 }}
+              />
+              <span>{t('remindersOptIn')}</span>
+            </label>
+
+            <h3 style={{ fontSize: '1rem', marginBottom: 6 }}>Recent Login Activity</h3>
+            {loginActivities.length === 0 ? (
+              <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.9rem' }}>No login activity recorded yet.</p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {loginActivities.slice(0, 5).map((act) => (
+                  <div key={act.id} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, padding: '6px 0', borderBottom: '1px solid var(--border)', fontSize: '0.88rem' }}>
+                    <span><strong>{act.method.toUpperCase()}</strong> ({act.contact_masked}) · IP: <code>{act.ip_address}</code></span>
+                    <span style={{ color: 'var(--text-muted)' }}>{act.created_at ? new Date(act.created_at).toLocaleString() : ''}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 4. Account & Privacy */}
+          <section className="card">
+            <h2 style={{ marginTop: 0 }}>Account &amp; Privacy</h2>
+            {authMsg && <div role="status" className="banner banner-success">{authMsg}</div>}
             <div style={{ marginBottom: 14 }}>
               <label className="field-label" htmlFor="pref-lang">Preferred Language</label>
               <select
@@ -520,6 +770,7 @@ export default function ProfilePage() {
                 onChange={(e) => {
                   setLang(e.target.value);
                   api.updateProfile({ preferred_language: e.target.value }).catch(() => {});
+                  setAuthMsg('Language preference saved.');
                 }}
               >
                 <option value="en">English</option>
@@ -528,55 +779,28 @@ export default function ProfilePage() {
               </select>
             </div>
 
-            <div style={{ marginBottom: 14 }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={Boolean(user.notifications_enabled)}
-                  onChange={(e) => {
-                    const enabled = e.target.checked;
-                    setUser((prev) => ({ ...prev, notifications_enabled: enabled }));
-                    api.updateProfile({ notifications_enabled: enabled }).catch(() => {});
-                  }}
-                  style={{ width: 18, height: 18 }}
-                />
-                <span>{t('remindersOptIn')}</span>
-              </label>
-            </div>
-
             <div className="banner banner-info" style={{ marginBottom: 12 }}>
               <div>
-                <strong>What we store:</strong> Only your eligibility questionnaire answers (state, age group, occupation, income bracket) and saved scheme checklists. We never store Aadhaar numbers or document scans.
+                <strong>What we store:</strong> Only your profile answers and saved scheme checklists. Deleting your saved data clears all stored profile answers and bookmarks permanently.
               </div>
             </div>
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Link to="/check" className="btn btn-secondary btn-sm">Edit Eligibility Answers</Link>
               <button type="button" className="btn btn-danger btn-sm" onClick={handleDeleteData}>
-                <Trash2 size={15} /> Delete My Saved Data
+                <Trash2 size={15} /> Delete Saved Profile Data
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  signOut();
+                  navigate('/');
+                }}
+              >
+                <LogOut size={16} /> Sign Out
               </button>
             </div>
-          </div>
-
-          <div className="card">
-            <h2 style={{ marginTop: 0 }}>Recent Login Activity</h2>
-            {loginActivities.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)', margin: 0 }}>No login activity recorded yet.</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {loginActivities.map((act) => (
-                  <div key={act.id} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: '0.9rem' }}>
-                    <div>
-                      <strong>{act.method.toUpperCase()}</strong> ({act.contact_masked}) · IP: <code>{act.ip_address}</code>
-                    </div>
-                    <span style={{ color: 'var(--text-muted)' }}>
-                      {act.created_at ? new Date(act.created_at).toLocaleString() : ''}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          </section>
 
           {/* CSC Assisted Mode */}
           <div className="card">
