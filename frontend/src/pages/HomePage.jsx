@@ -92,7 +92,15 @@ export default function HomePage() {
         ) : (
           <div className="grid-2">
             {recentSchemes.map((s) => (
-              <article key={s.id} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <article
+                key={s.id}
+                className="card scheme-card"
+                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+                onClick={(e) => {
+                  if (e.target.closest('a, button')) return;
+                  navigate(`/schemes/${s.id}`);
+                }}
+              >
                 <div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                     <span className="badge badge-neutral">{s.category}</span>

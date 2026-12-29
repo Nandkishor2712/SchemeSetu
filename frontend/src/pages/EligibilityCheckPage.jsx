@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
+  Bookmark,
   Briefcase,
+  CheckCircle2,
+  ExternalLink,
   HelpCircle,
   Info,
   MapPin,
@@ -44,15 +48,22 @@ export default function EligibilityCheckPage() {
     activeProfileId,
     switchFamilyProfile,
     user,
+    guestSavedIds,
+    setGuestSavedIds,
   } = useApp();
 
   const [questions, setQuestions] = useState([]);
+  const [matches, setMatches] = useState([]);
   const [matchSummary, setMatchSummary] = useState(null);
+  const [showResults, setShowResults] = useState(false);
+  const [resultTab, setResultTab] = useState('eligible');
+  const [savedMap, setSavedMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [evaluating, setEvaluating] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [expandedWhy, setExpandedWhy] = useState({});
   const evalSeqRef = useRef(0);
+  const resultsRef = useRef(null);
   const navigate = useNavigate();
 
   const runEvaluate = async (answers, skipped, silent = false) => {
@@ -66,6 +77,7 @@ export default function EligibilityCheckPage() {
       const cleanSkipped = res.pruned_skipped || skipped;
 
       setQuestions(nextQuestions);
+      setMatches(res.matches || []);
       setProfileAnswers(cleanProfile);
       setSkippedFields(cleanSkipped);
       setMatchSummary({
@@ -92,7 +104,31 @@ export default function EligibilityCheckPage() {
 
   useEffect(() => {
     runEvaluate(profileAnswers, skippedFields, true);
+    if (Object.keys(profileAnswers).length > 0) {
+      setShowResults(true);
+    }
   }, [lang]);
+
+  useEffect(() => {
+    if (user) {
+      api.listMySchemes(lang)
+        .then((res) => {
+          const map = {};
+          (res.saved_schemes || []).forEach((item) => { map[item.scheme_id] = true; });
+          setSavedMap(map);
+        })
+        .catch(() => {});
+    }
+  }, [user, lang]);
+
+  const handleSave = async (schemeId) => {
+    if (user) {
+      await api.saveScheme({ scheme_id: schemeId, status: 'Interested' });
+      setSavedMap((prev) => ({ ...prev, [schemeId]: true }));
+    } else {
+      setGuestSavedIds((prev) => [...new Set([...prev, schemeId])]);
+    }
+  };
 
   const handleFieldChange = (field, rawValue) => {
     let nextAnswers = { ...profileAnswers };
@@ -115,6 +151,7 @@ export default function EligibilityCheckPage() {
   const handleReset = () => {
     setExpandedWhy({});
     setHasCompletedCheck(false);
+    setShowResults(false);
     setProfileAnswers({});
     setSkippedFields([]);
     runEvaluate({}, [], false);
@@ -123,7 +160,10 @@ export default function EligibilityCheckPage() {
   const handleFindSchemes = (e) => {
     e.preventDefault();
     setHasCompletedCheck(true);
-    navigate('/matches');
+    setShowResults(true);
+    setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
   };
 
   const speakIntro = () => {
@@ -300,6 +340,133 @@ export default function EligibilityCheckPage() {
           </div>
         </div>
       </form>
+
+      {showResults && (() => {
+        const eligibleMatches = matches.filter((m) => m.evaluation?.guidance_status === 'may_be_eligible');
+        const needsInfoMatches = matches.filter((m) => m.evaluation?.guidance_status === 'needs_more_info');
+        const displayed = resultTab === 'eligible' ? eligibleMatches : needsInfoMatches;
+
+        return (
+          <section ref={resultsRef} className="elig-results-section" aria-live="polite">
+            <div className="elig-results-header">
+              <div>
+                <h2 className="elig-results-title">
+                  Matching Schemes ({eligibleMatches.length} likely)
+                </h2>
+              </div>
+              <div className="elig-results-tabs">
+                <button
+                  type="button"
+                  className={`elig-tab-btn ${resultTab === 'eligible' ? 'active' : ''}`}
+                  onClick={() => setResultTab('eligible')}
+                >
+                  May be eligible ({eligibleMatches.length})
+                </button>
+                <button
+                  type="button"
+                  className={`elig-tab-btn ${resultTab === 'needs_info' ? 'active' : ''}`}
+                  onClick={() => setResultTab('needs_info')}
+                >
+                  Needs more info ({needsInfoMatches.length})
+                </button>
+                <Link to="/matches" className="elig-tab-btn" style={{ textDecoration: 'none' }}>
+                  Full Match Report
+                </Link>
+              </div>
+            </div>
+
+            <div className="banner banner-warning" style={{ marginBottom: 16 }}>
+              <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{t('guidanceBanner')}</span>
+            </div>
+
+            {displayed.length === 0 ? (
+              <div className="elig-card" style={{ textAlign: 'center' }}>
+                <p style={{ margin: '0 0 12px', color: 'var(--text-muted)' }}>
+                  {resultTab === 'eligible'
+                    ? 'No schemes matched all of your current answers. Check "Needs more info" or adjust your profile filters above.'
+                    : 'No schemes in the "Needs more info" list for your current answers.'}
+                </p>
+                {resultTab === 'eligible' && needsInfoMatches.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setResultTab('needs_info')}
+                  >
+                    View {needsInfoMatches.length} scheme(s) needing more info
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="elig-results-grid">
+                {displayed.map((s) => {
+                  const ev = s.evaluation || {};
+                  const isSaved = user ? savedMap[s.id] : guestSavedIds.includes(s.id);
+                  return (
+                    <article
+                      key={s.id}
+                      className="elig-result-card"
+                      style={{ cursor: 'pointer' }}
+                      onClick={(e) => {
+                        if (e.target.closest('a, button')) return;
+                        navigate(`/schemes/${s.id}`);
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                          {ev.guidance_status === 'may_be_eligible' ? (
+                            <span className="badge badge-success"><CheckCircle2 size={13} /> {t('mayBeEligible')}</span>
+                          ) : (
+                            <span className="badge badge-warning"><HelpCircle size={13} /> {t('needsMoreInfo')}</span>
+                          )}
+                          <span className="badge badge-neutral">{s.category}</span>
+                          <span className="badge badge-neutral">{(s.states || []).join(', ')}</span>
+                        </div>
+                        <h3 style={{ margin: '0 0 6px', fontSize: '1.12rem' }}>
+                          <Link to={`/schemes/${s.id}`}>{s.name}</Link>
+                        </h3>
+                        <p style={{ margin: '0 0 10px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                          {s.benefit_amount} — {s.summary}
+                        </p>
+                        {ev.matched_rules?.length > 0 && (
+                          <div style={{ fontSize: '0.82rem', color: 'var(--success)', marginBottom: 4 }}>
+                            Fits: {ev.matched_rules.join(' · ')}
+                          </div>
+                        )}
+                        {ev.unknown_rules?.length > 0 && (
+                          <div style={{ fontSize: '0.82rem', color: 'var(--warning)' }}>
+                            Needs info: {ev.unknown_rules.join(' · ')}
+                          </div>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingTop: 10, borderTop: '1px solid #e2e8f0' }}>
+                        <Link to={`/schemes/${s.id}`} className="btn btn-primary btn-sm">
+                          View Documents ({(s.required_documents || []).length})
+                        </Link>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${isSaved ? 'btn-primary' : 'btn-secondary'}`}
+                            onClick={() => handleSave(s.id)}
+                          >
+                            <Bookmark size={14} /> {isSaved ? 'Saved' : t('saveScheme')}
+                          </button>
+                          {s.official_url && (
+                            <a href={s.official_url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
+                              Official <ExternalLink size={13} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })()}
     </div>
   );
 }

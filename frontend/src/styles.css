@@ -791,3 +791,109 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .elig-btn-submit:hover {
   background: #1558c0;
 }
+
+.elig-results-section {
+  max-width: 960px;
+  margin: 24px auto 0;
+}
+
+.elig-results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.elig-results-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text);
+}
+
+.elig-results-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.elig-tab-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.elig-tab-btn.active {
+  border-color: #1d6fe8;
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.elig-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .elig-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.elig-result-card {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.scheme-card {
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scheme-card:hover,
+  .elig-result-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    background-color: #f8fbff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
+  }
+}
+
+.scheme-card:focus-within,
+.elig-result-card:focus-within {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  background-color: #f8fbff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18), 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scheme-card,
+  .elig-result-card {
+    transition: none;
+  }
+  .scheme-card:hover,
+  .scheme-card:focus-within,
+  .elig-result-card:hover,
+  .elig-result-card:focus-within {
+    transform: none;
+  }
+}

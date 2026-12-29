@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, Filter, Calendar, ExternalLink } from 'lucide-react';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
 
 export default function FindSchemesPage() {
   const { lang, t } = useApp();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [state, setState] = useState(searchParams.get('state') || 'All');
@@ -182,7 +183,15 @@ export default function FindSchemesPage() {
       ) : (
         <div className="grid-2">
           {schemes.map((s) => (
-            <article key={s.id} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <article
+              key={s.id}
+              className="card scheme-card"
+              style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+              onClick={(e) => {
+                if (e.target.closest('a, button')) return;
+                navigate(`/schemes/${s.id}`);
+              }}
+            >
               <div>
                 <h2 style={{ fontSize: '1.12rem', marginTop: 0, marginBottom: 6 }}>
                   <Link to={`/schemes/${s.id}`}>{s.name}</Link>
