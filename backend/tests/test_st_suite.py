@@ -173,7 +173,7 @@ class SchemeSetuFullSuite(unittest.TestCase):
 
     def test_st29_to_st36_admin_and_content_quality(self):
         rev_headers = self._auth_header("reviewer@schemesetu.in", "reviewer123")
-        adm_headers = self._auth_header("admin@schemesetu.in", "admin123")
+        adm_headers = self._auth_header("dhanajishrimangale1295@gmail.com", "Admin@123")
 
         # ST-30: Validate required scheme fields
         bad_scheme = self.client.post(

@@ -142,7 +142,7 @@ class SchemeSetuTestCase(unittest.TestCase):
         # Admin can publish
         adm_login = self.client.post(
             "/api/auth/login",
-            json={"identifier": "admin@schemesetu.in", "password": "admin123"},
+            json={"identifier": "dhanajishrimangale1295@gmail.com", "password": "Admin@123"},
         )
         adm_token = adm_login.json()["access_token"]
         pub = self.client.post(

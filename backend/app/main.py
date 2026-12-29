@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from engine.dag import build_document_order
@@ -358,19 +358,29 @@ def change_unverified_contact(payload: ChangeUnverifiedContactRequest, db: Sessi
 
 @app.post("/api/auth/login")
 def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
-    norm_ident, channel = normalize_contact(payload.identifier)
+    raw_ident = payload.identifier.strip()
+    norm_ident, channel = normalize_contact(raw_ident)
     user = db.query(User).filter(
         or_(User.email == norm_ident, User.phone == norm_ident)
     ).first()
+    matched_by_name = False
+    if not user and raw_ident:
+        user = db.query(User).filter(
+            User.role == "admin",
+            func.lower(User.name) == raw_ident.lower(),
+        ).first()
+        matched_by_name = user is not None
+
     if not user or not verify_password(payload.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Invalid email/phone or password.")
+        raise HTTPException(status_code=401, detail="Invalid credentials or password.")
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account not activated. Please verify your OTP first.")
-    if channel == "email" and not user.email_verified:
-        raise HTTPException(status_code=403, detail="Please verify your email address before signing in with it.")
-    if channel == "phone" and not user.phone_verified:
-        raise HTTPException(status_code=403, detail="Please verify your phone number before signing in with it.")
-    _record_login_activity(db, user, "password", norm_ident, request)
+    if not matched_by_name:
+        if channel == "email" and not user.email_verified:
+            raise HTTPException(status_code=403, detail="Please verify your email address before signing in with it.")
+        if channel == "phone" and not user.phone_verified:
+            raise HTTPException(status_code=403, detail="Please verify your phone number before signing in with it.")
+    _record_login_activity(db, user, "password", raw_ident, request)
     db.commit()
     token = create_access_token(user)
     return {"access_token": token, "user": _serialize_user(user)}
