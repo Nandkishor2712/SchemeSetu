@@ -117,7 +117,7 @@ export default function MySchemesPage() {
           <Bookmark size={18} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
             You are browsing as a guest. Bookmarks are saved on this device only.{' '}
-            <Link to="/profile">Sign in or create an account</Link> to save your progress across devices.
+            <Link to="/profile" state={{ from: '/my-schemes' }}>Sign in or create an account</Link> to save your progress across devices.
           </div>
         </div>
       )}

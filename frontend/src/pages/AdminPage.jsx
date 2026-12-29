@@ -75,7 +75,7 @@ export default function AdminPage() {
     return (
       <div className="container">
         <div className="banner banner-error">
-          Access restricted. Please <Link to="/profile">sign in</Link> with an Admin or Reviewer account to access this area.
+          Access restricted. Please <Link to="/profile" state={{ from: '/admin' }}>sign in</Link> with an Admin or Reviewer account to access this area.
         </div>
       </div>
     );
@@ -154,6 +154,14 @@ export default function AdminPage() {
 
       {err && <div className="banner banner-error">{err}</div>}
       {msg && <div className="banner banner-success">{msg}</div>}
+      <div className="banner banner-info" style={{ fontSize: '0.88rem', marginBottom: 14 }}>
+        <ShieldCheck size={17} style={{ flexShrink: 0, marginTop: 2 }} />
+        <span>
+          {user.role === 'admin'
+            ? 'Admin permissions: you can create/edit schemes, publish or archive records, manage user roles, and inspect audit logs.'
+            : 'Reviewer permissions: you can create drafts, edit scheme content, and submit items for review. Publishing, archiving, and user role management require an Admin.'}
+        </span>
+      </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
         <button type="button" className={`btn btn-sm ${tab === 'dashboard' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('dashboard')}>Dashboard</button>

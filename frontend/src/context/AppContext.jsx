@@ -36,6 +36,7 @@ export function AppProvider({ children }) {
     }
   });
   const [activeProfileId, setActiveProfileId] = useState('self');
+  const [previewAsUser, setPreviewAsUser] = useState(false);
 
   useEffect(() => {
     localStorage.setItem('schemesetu_lite', lowBandwidth ? '1' : '0');
@@ -149,6 +150,8 @@ export function AppProvider({ children }) {
         activeProfileId,
         switchFamilyProfile,
         addFamilyProfile,
+        previewAsUser,
+        setPreviewAsUser,
       }}
     >
       <div className={`${highContrast ? 'high-contrast' : ''} ${largeText ? 'large-text' : ''} ${lowBandwidth ? 'low-bandwidth' : ''}`}>

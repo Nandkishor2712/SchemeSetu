@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   Home,
   Search,
@@ -9,12 +9,18 @@ import {
   User,
   ShieldCheck,
   Sparkles,
+  Eye,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export default function Navigation() {
-  const { user, lang, setLang, t } = useApp();
-  const isAdminOrReviewer = user && (user.role === 'admin' || user.role === 'reviewer');
+  const { user, lang, setLang, t, previewAsUser, setPreviewAsUser } = useApp();
+  const location = useLocation();
+  const hasAdminRole = user && (user.role === 'admin' || user.role === 'reviewer');
+  const showAdminLinks = hasAdminRole && !previewAsUser;
+  const profileLinkState = !user && location.pathname !== '/profile'
+    ? { from: `${location.pathname}${location.search}` }
+    : undefined;
 
   return (
     <>
@@ -26,29 +32,34 @@ export default function Navigation() {
           </NavLink>
 
           <nav className="desktop-nav" aria-label="Main navigation">
-            {isAdminOrReviewer ? (
-              <>
-                <NavLink to="/admin">
-                  <ShieldCheck size={16} />
-                  {t('navAdmin')} Console
-                </NavLink>
-                <NavLink to="/help">{t('navHelp')}</NavLink>
-                <NavLink to="/profile">{t('navProfile')}</NavLink>
-              </>
-            ) : (
-              <>
-                <NavLink to="/" end>{t('navHome')}</NavLink>
-                <NavLink to="/schemes">{t('navFind')}</NavLink>
-                <NavLink to="/check">{t('navCheck')}</NavLink>
-                <NavLink to="/matches">{t('navMatches')}</NavLink>
-                <NavLink to="/my-schemes">{t('navMySchemes')}</NavLink>
-                <NavLink to="/help">{t('navHelp')}</NavLink>
-                <NavLink to="/profile">{t('navProfile')}</NavLink>
-              </>
+            <NavLink to="/" end>{t('navHome')}</NavLink>
+            <NavLink to="/schemes">{t('navFind')}</NavLink>
+            <NavLink to="/check">{t('navCheck')}</NavLink>
+            <NavLink to="/matches">{t('navMatches')}</NavLink>
+            <NavLink to="/my-schemes">{t('navMySchemes')}</NavLink>
+            <NavLink to="/help">{t('navHelp')}</NavLink>
+            <NavLink to="/profile" state={profileLinkState}>{t('navProfile')}</NavLink>
+            {showAdminLinks && (
+              <NavLink to="/admin">
+                <ShieldCheck size={16} />
+                {t('navAdmin')} Console
+              </NavLink>
             )}
           </nav>
 
           <div className="header-actions">
+            {hasAdminRole && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setPreviewAsUser((prev) => !prev)}
+                title={previewAsUser ? 'Return to Admin/Reviewer navigation' : 'Preview site as a regular citizen without signing out'}
+                style={{ minHeight: 34, padding: '4px 10px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+              >
+                <Eye size={14} />
+                {previewAsUser ? 'Exit Preview' : 'Citizen View'}
+              </button>
+            )}
             <label htmlFor="lang-switcher" className="sr-only" style={{ position: 'absolute', left: -9999 }}>
               Language
             </label>
@@ -67,45 +78,62 @@ export default function Navigation() {
         </div>
       </header>
 
+      {hasAdminRole && previewAsUser && (
+        <div
+          role="status"
+          style={{
+            background: '#fef3c7',
+            color: '#78350f',
+            borderBottom: '1px solid #f59e0b',
+            padding: '8px 16px',
+            fontSize: '0.88rem',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span>
+            <strong>Citizen Preview Mode:</strong> You are viewing SchemeSetu as a regular user ({user.role} controls hidden).
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            style={{ minHeight: 30, padding: '2px 10px', fontSize: '0.82rem' }}
+            onClick={() => setPreviewAsUser(false)}
+          >
+            Return to {user.role === 'admin' ? 'Admin' : 'Reviewer'} Mode
+          </button>
+        </div>
+      )}
+
       <nav className="bottom-nav" aria-label="Mobile bottom navigation">
-        {isAdminOrReviewer ? (
-          <>
-            <NavLink to="/admin">
-              <ShieldCheck size={20} />
-              <span>{t('navAdmin')}</span>
-            </NavLink>
-            <NavLink to="/help">
-              <HelpCircle size={20} />
-              <span>{t('navHelp')}</span>
-            </NavLink>
-            <NavLink to="/profile">
-              <User size={20} />
-              <span>{t('navProfile')}</span>
-            </NavLink>
-          </>
-        ) : (
-          <>
-            <NavLink to="/" end>
-              <Home size={20} />
-              <span>{t('navHome')}</span>
-            </NavLink>
-            <NavLink to="/schemes">
-              <Search size={20} />
-              <span>{t('navFind')}</span>
-            </NavLink>
-            <NavLink to="/check">
-              <CheckCircle2 size={20} />
-              <span>{t('navCheck')}</span>
-            </NavLink>
-            <NavLink to="/my-schemes">
-              <Bookmark size={20} />
-              <span>{t('navMySchemes')}</span>
-            </NavLink>
-            <NavLink to="/profile">
-              <User size={20} />
-              <span>{t('navProfile')}</span>
-            </NavLink>
-          </>
+        <NavLink to="/" end>
+          <Home size={20} />
+          <span>{t('navHome')}</span>
+        </NavLink>
+        <NavLink to="/schemes">
+          <Search size={20} />
+          <span>{t('navFind')}</span>
+        </NavLink>
+        <NavLink to="/check">
+          <CheckCircle2 size={20} />
+          <span>{t('navCheck')}</span>
+        </NavLink>
+        <NavLink to="/my-schemes">
+          <Bookmark size={20} />
+          <span>{t('navMySchemes')}</span>
+        </NavLink>
+        <NavLink to="/profile" state={profileLinkState}>
+          <User size={20} />
+          <span>{t('navProfile')}</span>
+        </NavLink>
+        {showAdminLinks && (
+          <NavLink to="/admin">
+            <ShieldCheck size={20} />
+            <span>{t('navAdmin')}</span>
+          </NavLink>
         )}
       </nav>
     </>

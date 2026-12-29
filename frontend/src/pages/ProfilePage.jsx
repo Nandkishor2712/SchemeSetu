@@ -80,10 +80,8 @@ export default function ProfilePage() {
     }
   }, [user, cscMode]);
 
-  const redirectAfterSignIn = (signedInUser) => {
-    if (signedInUser?.role === 'admin' || signedInUser?.role === 'reviewer') {
-      navigate('/admin');
-    } else if (location.state?.from) {
+  const redirectAfterSignIn = () => {
+    if (location.state?.from) {
       navigate(location.state.from);
     } else {
       navigate('/');
