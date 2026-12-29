@@ -40,7 +40,7 @@ from .auth import (
     verify_otp_record,
     verify_password,
 )
-from .otp_delivery import is_production, smtp_is_configured
+from .otp_delivery import email_provider_configured, is_production, sms_is_configured, smtp_is_configured
 from .database import Base, SessionLocal, engine, get_db
 from .models import AuditLog, CSCApplicant, FeedbackReport, SavedScheme, Scheme, User
 from .schemas import (
@@ -62,6 +62,7 @@ from .schemas import (
     SavedSchemeCreate,
     SavedSchemeUpdate,
     SchemeUpsert,
+    UserStatusUpdateRequest,
 )
 from .chatbot import check_rate_limit, generate_chat_response
 from .seed import seed_database
@@ -753,6 +754,12 @@ def admin_dashboard(actor: User = Depends(require_admin_or_reviewer), db: Sessio
         if any((s.machine_translated_flags or {}).values())
     ]
     recent_logs = db.query(AuditLog).order_by(AuditLog.created_at.desc()).limit(10).all()
+    total_users = db.query(User).count()
+    active_users = db.query(User).filter(User.is_active == True).count()  # noqa: E712
+    saved_bookmarks = db.query(SavedScheme).count()
+    csc_count = db.query(CSCApplicant).count()
+    email_ok, _ = email_provider_configured()
+    sms_ok, _ = sms_is_configured()
 
     return {
         "counts": {
@@ -761,6 +768,16 @@ def admin_dashboard(actor: User = Depends(require_admin_or_reviewer), db: Sessio
             "needs_review": len(in_review),
             "open_feedback": open_feedback,
             "machine_translated_pending": len(mt_flagged),
+            "total_users": total_users,
+            "active_users": active_users,
+            "unverified_users": total_users - active_users,
+            "saved_bookmarks": saved_bookmarks,
+            "csc_applicants": csc_count,
+        },
+        "integrations": {
+            "gemini_configured": bool(os.environ.get("GEMINI_API_KEY", "").strip()),
+            "email_otp_configured": email_ok,
+            "sms_otp_configured": sms_ok,
         },
         "needs_review_schemes": [_serialize_scheme(s) for s in in_review],
         "recent_audit_logs": [
@@ -990,6 +1007,52 @@ def admin_update_user_role(
     _log_audit(db, actor, "CHANGE_USER_ROLE", "user", str(user_id), f"{old_role} -> {payload.role}")
     db.commit()
     return {"message": "Role updated.", "user": _serialize_user(target)}
+
+
+@app.patch("/api/admin/users/{user_id}/status")
+def admin_update_user_status(
+    user_id: int,
+    payload: UserStatusUpdateRequest,
+    actor: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    if user_id == actor.id and not payload.is_active:
+        raise HTTPException(status_code=400, detail="You cannot suspend your own admin account.")
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found.")
+    target.is_active = payload.is_active
+    if payload.is_active and target.email and not target.email_verified and not target.phone_verified:
+        target.email_verified = True
+    _log_audit(
+        db,
+        actor,
+        "UPDATE_USER_STATUS",
+        "user",
+        str(user_id),
+        f"is_active -> {payload.is_active}",
+    )
+    db.commit()
+    return {"message": "Account status updated.", "user": _serialize_user(target)}
+
+
+@app.delete("/api/admin/users/{user_id}")
+def admin_delete_user(
+    user_id: int,
+    actor: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    if user_id == actor.id:
+        raise HTTPException(status_code=400, detail="You cannot delete your own admin account.")
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found.")
+    ident = target.email or target.phone or target.name
+    db.query(CSCApplicant).filter(CSCApplicant.operator_user_id == user_id).delete()
+    db.delete(target)
+    _log_audit(db, actor, "DELETE_USER", "user", str(user_id), f"Deleted account ({ident})")
+    db.commit()
+    return {"message": "User account deleted."}
 
 
 # ---------------------------------------------------------------------------

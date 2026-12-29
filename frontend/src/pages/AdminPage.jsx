@@ -36,6 +36,7 @@ export default function AdminPage() {
   const [feedback, setFeedback] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
+  const [userSearch, setUserSearch] = useState('');
   const [editing, setEditing] = useState(null);
   const [previewMode, setPreviewMode] = useState(false);
   const [isNew, setIsNew] = useState(false);
@@ -183,6 +184,31 @@ export default function AdminPage() {
             <div className="card">
               <div style={{ color: 'var(--text-muted)' }}>Open User Reports</div>
               <div style={{ fontSize: '2rem', fontWeight: 700 }}>{dashboard.counts.open_feedback}</div>
+            </div>
+            <div className="card">
+              <div style={{ color: 'var(--text-muted)' }}>Registered Accounts</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{dashboard.counts.total_users ?? 0}</div>
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                {dashboard.counts.active_users ?? 0} active · {dashboard.counts.unverified_users ?? 0} unverified
+              </div>
+            </div>
+            <div className="card">
+              <div style={{ color: 'var(--text-muted)' }}>Saved Bookmarks &amp; CSC</div>
+              <div style={{ fontSize: '2rem', fontWeight: 700 }}>{(dashboard.counts.saved_bookmarks ?? 0) + (dashboard.counts.csc_applicants ?? 0)}</div>
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                {dashboard.counts.saved_bookmarks ?? 0} user bookmarks · {dashboard.counts.csc_applicants ?? 0} CSC assisted
+              </div>
+            </div>
+            <div className="card">
+              <div style={{ color: 'var(--text-muted)', marginBottom: 6 }}>Live Integrations</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.86rem' }}>
+                <span className={`badge ${dashboard.integrations?.email_otp_configured ? 'badge-success' : 'badge-warning'}`}>
+                  Email OTP: {dashboard.integrations?.email_otp_configured ? 'Configured' : 'Not configured'}
+                </span>
+                <span className={`badge ${dashboard.integrations?.gemini_configured ? 'badge-success' : 'badge-neutral'}`}>
+                  Gemini AI: {dashboard.integrations?.gemini_configured ? 'Live' : 'Grounded Fallback'}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -406,30 +432,90 @@ export default function AdminPage() {
 
       {tab === 'users' && user.role === 'admin' && (
         <div className="card">
-          <h2 style={{ marginTop: 0 }}>User Roles &amp; Approvals</h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+            <h2 style={{ margin: 0 }}>Accounts, Roles &amp; Access</h2>
+            <input
+              type="search"
+              className="input"
+              style={{ maxWidth: 280 }}
+              placeholder="Search name, email, or phone..."
+              value={userSearch}
+              onChange={(e) => setUserSearch(e.target.value)}
+            />
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {adminUsers.map((u) => (
-              <div key={u.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid var(--border)', flexWrap: 'wrap', gap: 8 }}>
-                <div>
-                  <strong>{u.name}</strong> ({u.email || u.phone})
+            {adminUsers
+              .filter((u) => {
+                if (!userSearch.trim()) return true;
+                const q = userSearch.trim().toLowerCase();
+                return `${u.name} ${u.email || ''} ${u.phone || ''} ${u.role}`.toLowerCase().includes(q);
+              })
+              .map((u) => (
+                <div key={u.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border)', flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 4 }}>
+                      <strong>{u.name}</strong>
+                      <span className={`badge ${u.is_active ? 'badge-success' : 'badge-warning'}`}>
+                        {u.is_active ? 'Active' : 'Unverified / Suspended'}
+                      </span>
+                      {u.email_verified && <span className="badge badge-neutral">Email Verified</span>}
+                      {u.phone_verified && <span className="badge badge-neutral">Phone Verified</span>}
+                    </div>
+                    <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                      {u.email || 'No email'} · {u.phone || 'No phone'}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <select
+                      className="select"
+                      style={{ width: 'auto', minHeight: 36 }}
+                      value={u.role}
+                      aria-label={`Role for ${u.name}`}
+                      onChange={async (e) => {
+                        setErr('');
+                        await api.adminUpdateUserRole(u.id, e.target.value);
+                        setMsg(`Updated role for ${u.name}.`);
+                        await loadAll();
+                      }}
+                    >
+                      <option value="applicant">Citizen / Applicant</option>
+                      <option value="guardian">Parent / Guardian</option>
+                      <option value="csc_operator">CSC Operator</option>
+                      <option value="reviewer">Reviewer</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                    {u.id !== user.id && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={async () => {
+                            setErr('');
+                            await api.adminUpdateUserStatus(u.id, !u.is_active);
+                            setMsg(`${u.is_active ? 'Suspended' : 'Activated'} ${u.name}.`);
+                            await loadAll();
+                          }}
+                        >
+                          {u.is_active ? 'Suspend' : 'Activate'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={async () => {
+                            if (!window.confirm(`Delete account "${u.name}" permanently?`)) return;
+                            setErr('');
+                            await api.adminDeleteUser(u.id);
+                            setMsg(`Deleted account ${u.name}.`);
+                            await loadAll();
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <select
-                  className="select"
-                  style={{ width: 'auto', minHeight: 36 }}
-                  value={u.role}
-                  onChange={async (e) => {
-                    await api.adminUpdateUserRole(u.id, e.target.value);
-                    await loadAll();
-                  }}
-                >
-                  <option value="applicant">Citizen / Applicant</option>
-                  <option value="guardian">Parent / Guardian</option>
-                  <option value="csc_operator">CSC Operator</option>
-                  <option value="reviewer">Reviewer</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-            ))}
+              ))}
           </div>
         </div>
       )}

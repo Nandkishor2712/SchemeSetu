@@ -26,18 +26,25 @@ export default function Navigation() {
           </NavLink>
 
           <nav className="desktop-nav" aria-label="Main navigation">
-            <NavLink to="/" end>{t('navHome')}</NavLink>
-            <NavLink to="/schemes">{t('navFind')}</NavLink>
-            <NavLink to="/check">{t('navCheck')}</NavLink>
-            <NavLink to="/matches">{t('navMatches')}</NavLink>
-            <NavLink to="/my-schemes">{t('navMySchemes')}</NavLink>
-            <NavLink to="/help">{t('navHelp')}</NavLink>
-            <NavLink to="/profile">{t('navProfile')}</NavLink>
-            {isAdminOrReviewer && (
-              <NavLink to="/admin">
-                <ShieldCheck size={16} />
-                {t('navAdmin')}
-              </NavLink>
+            {isAdminOrReviewer ? (
+              <>
+                <NavLink to="/admin">
+                  <ShieldCheck size={16} />
+                  {t('navAdmin')} Console
+                </NavLink>
+                <NavLink to="/help">{t('navHelp')}</NavLink>
+                <NavLink to="/profile">{t('navProfile')}</NavLink>
+              </>
+            ) : (
+              <>
+                <NavLink to="/" end>{t('navHome')}</NavLink>
+                <NavLink to="/schemes">{t('navFind')}</NavLink>
+                <NavLink to="/check">{t('navCheck')}</NavLink>
+                <NavLink to="/matches">{t('navMatches')}</NavLink>
+                <NavLink to="/my-schemes">{t('navMySchemes')}</NavLink>
+                <NavLink to="/help">{t('navHelp')}</NavLink>
+                <NavLink to="/profile">{t('navProfile')}</NavLink>
+              </>
             )}
           </nav>
 
@@ -61,26 +68,45 @@ export default function Navigation() {
       </header>
 
       <nav className="bottom-nav" aria-label="Mobile bottom navigation">
-        <NavLink to="/" end>
-          <Home size={20} />
-          <span>{t('navHome')}</span>
-        </NavLink>
-        <NavLink to="/schemes">
-          <Search size={20} />
-          <span>{t('navFind')}</span>
-        </NavLink>
-        <NavLink to="/check">
-          <CheckCircle2 size={20} />
-          <span>{t('navCheck')}</span>
-        </NavLink>
-        <NavLink to="/my-schemes">
-          <Bookmark size={20} />
-          <span>{t('navMySchemes')}</span>
-        </NavLink>
-        <NavLink to="/profile">
-          <User size={20} />
-          <span>{t('navProfile')}</span>
-        </NavLink>
+        {isAdminOrReviewer ? (
+          <>
+            <NavLink to="/admin">
+              <ShieldCheck size={20} />
+              <span>{t('navAdmin')}</span>
+            </NavLink>
+            <NavLink to="/help">
+              <HelpCircle size={20} />
+              <span>{t('navHelp')}</span>
+            </NavLink>
+            <NavLink to="/profile">
+              <User size={20} />
+              <span>{t('navProfile')}</span>
+            </NavLink>
+          </>
+        ) : (
+          <>
+            <NavLink to="/" end>
+              <Home size={20} />
+              <span>{t('navHome')}</span>
+            </NavLink>
+            <NavLink to="/schemes">
+              <Search size={20} />
+              <span>{t('navFind')}</span>
+            </NavLink>
+            <NavLink to="/check">
+              <CheckCircle2 size={20} />
+              <span>{t('navCheck')}</span>
+            </NavLink>
+            <NavLink to="/my-schemes">
+              <Bookmark size={20} />
+              <span>{t('navMySchemes')}</span>
+            </NavLink>
+            <NavLink to="/profile">
+              <User size={20} />
+              <span>{t('navProfile')}</span>
+            </NavLink>
+          </>
+        )}
       </nav>
     </>
   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { User, LogOut, Trash2, Users, Plus, ShieldCheck } from 'lucide-react';
 import { api, setToken } from '../api';
 import { useApp } from '../context/AppContext';
@@ -19,6 +19,7 @@ export default function ProfilePage() {
     switchFamilyProfile,
     addFamilyProfile,
   } = useApp();
+  const navigate = useNavigate();
   const [newDepLabel, setNewDepLabel] = useState('');
 
   // Auth form state
@@ -66,6 +67,9 @@ export default function ProfilePage() {
         const res = await api.login(identifier, password);
         setToken(res.access_token);
         setUser(res.user);
+        if (res.user?.role === 'admin' || res.user?.role === 'reviewer') {
+          navigate('/admin');
+        }
       } else if (authMode === 'register') {
         setIsSendingOtp(true);
         const res = await api.register({

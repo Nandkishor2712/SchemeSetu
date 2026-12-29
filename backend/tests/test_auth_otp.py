@@ -170,6 +170,26 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         finally:
             db.close()
 
+        # Admin can suspend, re-activate, and delete non-self accounts
+        susp = self.client.patch(
+            f"/api/admin/users/{csc_user['id']}/status",
+            headers=adm_headers,
+            json={"is_active": False},
+        )
+        self.assertEqual(susp.status_code, 200)
+        self.assertFalse(susp.json()["user"]["is_active"])
+
+        act = self.client.patch(
+            f"/api/admin/users/{csc_user['id']}/status",
+            headers=adm_headers,
+            json={"is_active": True},
+        )
+        self.assertEqual(act.status_code, 200)
+        self.assertTrue(act.json()["user"]["is_active"])
+
+        dele = self.client.delete(f"/api/admin/users/{csc_user['id']}", headers=adm_headers)
+        self.assertEqual(dele.status_code, 200)
+
     def test_invalid_phone_and_sms_provider_missing_and_twilio_mock_and_max_attempts(self):
         set_otp_delivery_hook(None)
 

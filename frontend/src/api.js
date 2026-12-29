@@ -122,4 +122,8 @@ export const api = {
   adminUsers: () => request('/api/admin/users'),
   adminUpdateUserRole: (userId, role) =>
     request(`/api/admin/users/${userId}/role`, { method: 'PATCH', body: JSON.stringify({ role }) }),
+  adminUpdateUserStatus: (userId, is_active) =>
+    request(`/api/admin/users/${userId}/status`, { method: 'PATCH', body: JSON.stringify({ is_active }) }),
+  adminDeleteUser: (userId) =>
+    request(`/api/admin/users/${userId}`, { method: 'DELETE' }),
 };

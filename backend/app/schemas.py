@@ -38,6 +38,10 @@ class RoleUpdateRequest(BaseModel):
     role: str = Field(..., min_length=1, max_length=32)
 
 
+class UserStatusUpdateRequest(BaseModel):
+    is_active: bool
+
+
 class ResetPasswordRequest(BaseModel):
     identifier: str
     code: str
