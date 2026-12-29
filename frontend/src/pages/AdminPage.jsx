@@ -29,13 +29,16 @@ const EMPTY_SCHEME = {
 };
 
 export default function AdminPage() {
-  const { user } = useApp();
+  const { user, previewAsUser, setPreviewAsUser } = useApp();
   const [tab, setTab] = useState('dashboard'); // dashboard | schemes | feedback | users | audit
   const [dashboard, setDashboard] = useState(null);
   const [schemes, setSchemes] = useState([]);
+  const [schemeSearch, setSchemeSearch] = useState('');
+  const [schemeStatusFilter, setSchemeStatusFilter] = useState('all');
   const [feedback, setFeedback] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
+  const [pendingRoles, setPendingRoles] = useState({});
   const [userSearch, setUserSearch] = useState('');
   const [editing, setEditing] = useState(null);
   const [previewMode, setPreviewMode] = useState(false);
@@ -76,6 +79,25 @@ export default function AdminPage() {
       <div className="container">
         <div className="banner banner-error">
           Access restricted. Please <Link to="/profile" state={{ from: '/admin' }}>sign in</Link> with an Admin or Reviewer account to access this area.
+        </div>
+      </div>
+    );
+  }
+
+  if (previewAsUser) {
+    return (
+      <div className="container" style={{ maxWidth: 680 }}>
+        <div className="card">
+          <h1 style={{ marginTop: 0, fontSize: '1.35rem' }}>Citizen Preview Mode Active</h1>
+          <p style={{ color: 'var(--text-muted)' }}>
+            Admin Console controls are hidden while you preview SchemeSetu as a regular citizen.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-primary" onClick={() => setPreviewAsUser(false)}>
+              Return to {user.role === 'admin' ? 'Admin' : 'Reviewer'} Console
+            </button>
+            <Link to="/" className="btn btn-secondary">Go to Home</Link>
+          </div>
         </div>
       </div>
     );
@@ -378,13 +400,71 @@ export default function AdminPage() {
                 </div>
               )}
             </form>
-          ) : (
+          ) : (() => {
+            const counts = {
+              all: schemes.length,
+              published: schemes.filter((s) => s.review_status === 'published').length,
+              in_review: schemes.filter((s) => s.review_status === 'in_review').length,
+              archived: schemes.filter((s) => s.review_status === 'archived').length,
+            };
+            const q = schemeSearch.trim().toLowerCase();
+            const filteredSchemes = schemes.filter((s) => {
+              if (schemeStatusFilter !== 'all' && s.review_status !== schemeStatusFilter) return false;
+              if (!q) return true;
+              const hay = `${s.id} ${s.name_en || s.name || ''} ${s.category || ''} ${s.department || ''} ${(s.states || []).join(' ')}`.toLowerCase();
+              return hay.includes(q);
+            });
+            return (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {schemes.map((s) => (
+              <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <input
+                  type="search"
+                  className="input"
+                  style={{ flex: '1 1 240px', maxWidth: 360 }}
+                  placeholder="Search by scheme name, ID, category, or state..."
+                  value={schemeSearch}
+                  onChange={(e) => setSchemeSearch(e.target.value)}
+                  aria-label="Search schemes in Scheme Manager"
+                />
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  {[
+                    { id: 'all', label: `All (${counts.all})` },
+                    { id: 'published', label: `Published (${counts.published})` },
+                    { id: 'in_review', label: `In Review (${counts.in_review})` },
+                    { id: 'archived', label: `Archived (${counts.archived})` },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`btn btn-sm ${schemeStatusFilter === opt.id ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => setSchemeStatusFilter(opt.id)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                  {(schemeSearch || schemeStatusFilter !== 'all') && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => { setSchemeSearch(''); setSchemeStatusFilter('all'); }}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {filteredSchemes.length === 0 ? (
+                <div className="card">
+                  <p style={{ margin: 0, color: 'var(--text-muted)' }}>No schemes match your search or status filter.</p>
+                </div>
+              ) : filteredSchemes.map((s) => (
                 <div key={s.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                   <div>
-                    <div style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+                    <div style={{ display: 'flex', gap: 6, marginBottom: 4, flexWrap: 'wrap' }}>
                       <span className={`badge ${s.review_status === 'published' ? 'badge-success' : 'badge-warning'}`}>{s.review_status}</span>
+                      <span className="badge badge-neutral">{s.category}</span>
+                      <span className="badge badge-neutral">{(s.states || []).join(', ')}</span>
                       <span className="badge badge-neutral">Checked: {s.last_checked_date}</span>
                     </div>
                     <strong>{s.name_en || s.name}</strong>
@@ -407,7 +487,8 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
-          )}
+            );
+          })()}
         </div>
       )}
 
@@ -475,24 +556,57 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <select
-                      className="select"
-                      style={{ width: 'auto', minHeight: 36 }}
-                      value={u.role}
-                      aria-label={`Role for ${u.name}`}
-                      onChange={async (e) => {
-                        setErr('');
-                        await api.adminUpdateUserRole(u.id, e.target.value);
-                        setMsg(`Updated role for ${u.name}.`);
-                        await loadAll();
-                      }}
-                    >
-                      <option value="applicant">Citizen / Applicant</option>
-                      <option value="guardian">Parent / Guardian</option>
-                      <option value="csc_operator">CSC Operator</option>
-                      <option value="reviewer">Reviewer</option>
-                      <option value="admin">Admin</option>
-                    </select>
+                    {u.id === user.id ? (
+                      <span className="badge badge-neutral" title="You cannot remove your own admin access">
+                        {u.role} (You — locked)
+                      </span>
+                    ) : (
+                      <>
+                        <select
+                          className="select"
+                          style={{ width: 'auto', minHeight: 36 }}
+                          value={pendingRoles[u.id] ?? u.role}
+                          aria-label={`Role for ${u.name}`}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setPendingRoles((prev) => ({ ...prev, [u.id]: val }));
+                          }}
+                        >
+                          <option value="applicant">Citizen / Applicant</option>
+                          <option value="guardian">Parent / Guardian</option>
+                          <option value="csc_operator">CSC Operator</option>
+                          <option value="reviewer">Reviewer</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                        {(pendingRoles[u.id] ?? u.role) !== u.role && (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={async () => {
+                              const nextRole = pendingRoles[u.id];
+                              if (!window.confirm(`Change role for "${u.name}" from "${u.role}" to "${nextRole}"?`)) {
+                                return;
+                              }
+                              setErr('');
+                              try {
+                                await api.adminUpdateUserRole(u.id, nextRole);
+                                setPendingRoles((prev) => {
+                                  const copy = { ...prev };
+                                  delete copy[u.id];
+                                  return copy;
+                                });
+                                setMsg(`Updated role for ${u.name} to ${nextRole}.`);
+                                await loadAll();
+                              } catch (e) {
+                                setErr(e.message || 'Could not update role.');
+                              }
+                            }}
+                          >
+                            Save Role
+                          </button>
+                        )}
+                      </>
+                    )}
                     {u.id !== user.id && (
                       <>
                         <button

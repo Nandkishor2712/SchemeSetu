@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home,
   Search,
@@ -16,11 +16,20 @@ import { useApp } from '../context/AppContext';
 export default function Navigation() {
   const { user, lang, setLang, t, previewAsUser, setPreviewAsUser } = useApp();
   const location = useLocation();
+  const navigate = useNavigate();
   const hasAdminRole = user && (user.role === 'admin' || user.role === 'reviewer');
   const showAdminLinks = hasAdminRole && !previewAsUser;
   const profileLinkState = !user && location.pathname !== '/profile'
     ? { from: `${location.pathname}${location.search}` }
     : undefined;
+
+  const toggleCitizenPreview = () => {
+    const next = !previewAsUser;
+    setPreviewAsUser(next);
+    if (next && location.pathname.startsWith('/admin')) {
+      navigate('/');
+    }
+  };
 
   return (
     <>
@@ -52,7 +61,7 @@ export default function Navigation() {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => setPreviewAsUser((prev) => !prev)}
+                onClick={toggleCitizenPreview}
                 title={previewAsUser ? 'Return to Admin/Reviewer navigation' : 'Preview site as a regular citizen without signing out'}
                 style={{ minHeight: 34, padding: '4px 10px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
               >

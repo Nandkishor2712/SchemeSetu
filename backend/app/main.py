@@ -1122,6 +1122,8 @@ def admin_update_user_role(
 ):
     if payload.role not in ALL_ROLES:
         raise HTTPException(status_code=400, detail="Invalid role.")
+    if user_id == actor.id and payload.role != "admin":
+        raise HTTPException(status_code=400, detail="You cannot remove your own admin access.")
     target = db.query(User).filter(User.id == user_id).first()
     if not target:
         raise HTTPException(status_code=404, detail="User not found.")
