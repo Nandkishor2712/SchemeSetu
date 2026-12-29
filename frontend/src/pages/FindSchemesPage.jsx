@@ -122,6 +122,7 @@ export default function FindSchemesPage() {
               <option value="Agriculture">Agriculture</option>
               <option value="Education">Education</option>
               <option value="Entrepreneurship">Entrepreneurship</option>
+              <option value="Healthcare">Healthcare</option>
               <option value="Disability Support">Disability Support</option>
             </select>
           </div>

@@ -41,7 +41,7 @@ from .auth import (
     verify_password,
 )
 from .otp_delivery import email_provider_configured, is_production, sms_is_configured, smtp_is_configured
-from .database import Base, SessionLocal, engine, get_db
+from .database import Base, SessionLocal, engine, ensure_scheme_columns, get_db
 from .models import AuditLog, CSCApplicant, FeedbackReport, LoginActivity, SavedScheme, Scheme, User
 from .schemas import (
     CSCApplicantCreate,
@@ -71,6 +71,7 @@ from .seed import seed_database
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_scheme_columns(engine)
     db = SessionLocal()
     try:
         seed_database(db)
@@ -132,6 +133,9 @@ def _serialize_scheme(scheme: Scheme, lang: str = "en", include_dag: bool = Fals
         "id": scheme.id,
         "name": tr.get("name") or scheme.name,
         "name_en": scheme.name,
+        "aliases": scheme.aliases or [],
+        "government_level": scheme.government_level or "Central",
+        "department": scheme.department or "",
         "summary": tr.get("summary") or scheme.summary,
         "benefit_summary": tr.get("benefit_summary") or scheme.benefit_summary,
         "benefit_type": scheme.benefit_type,
@@ -140,6 +144,7 @@ def _serialize_scheme(scheme: Scheme, lang: str = "en", include_dag: bool = Fals
         "states": scheme.states or ["All India"],
         "eligibility_rules": scheme.eligibility_rules or [],
         "eligibility_text": scheme.eligibility_text,
+        "exclusions": scheme.exclusions or [],
         "required_documents": scheme.required_documents or [],
         "application_steps": scheme.application_steps or [],
         "official_apply_url": scheme.official_apply_url,
@@ -147,6 +152,7 @@ def _serialize_scheme(scheme: Scheme, lang: str = "en", include_dag: bool = Fals
         "deadline": scheme.deadline if scheme.deadline_verified else None,
         "deadline_unverified_note": scheme.deadline if not scheme.deadline_verified and scheme.deadline else None,
         "deadline_verified": scheme.deadline_verified,
+        "source_updated_date": scheme.source_updated_date,
         "last_checked_date": scheme.last_checked_date,
         "is_overdue_review": _is_overdue(scheme.last_checked_date),
         "review_status": scheme.review_status,
@@ -465,7 +471,18 @@ def list_schemes(
             if "all india" not in s_states and state.lower() not in s_states:
                 continue
         if q_lower:
-            haystack = f"{s.name} {s.summary} {s.category} {s.benefit_summary} {s.eligibility_text}".lower()
+            haystack = " ".join([
+                s.id,
+                s.name,
+                " ".join(s.aliases or []),
+                s.department or "",
+                s.summary,
+                s.category,
+                s.benefit_summary,
+                s.eligibility_text,
+                " ".join(s.audiences or []),
+                " ".join(s.states or []),
+            ]).lower()
             if q_lower not in haystack:
                 continue
         results.append(_serialize_scheme(s, lang=lang, include_dag=False))
@@ -479,6 +496,49 @@ def get_scheme_detail(scheme_id: str, lang: str = Query("en"), db: Session = Dep
     if not scheme:
         raise HTTPException(status_code=404, detail="Scheme not found")
     return {"scheme": _serialize_scheme(scheme, lang=lang, include_dag=True)}
+
+
+ALL_STATES_AND_UTS = [
+    ("Andhra Pradesh", "State"), ("Arunachal Pradesh", "State"), ("Assam", "State"),
+    ("Bihar", "State"), ("Chhattisgarh", "State"), ("Goa", "State"),
+    ("Gujarat", "State"), ("Haryana", "State"), ("Himachal Pradesh", "State"),
+    ("Jharkhand", "State"), ("Karnataka", "State"), ("Kerala", "State"),
+    ("Madhya Pradesh", "State"), ("Maharashtra", "State"), ("Manipur", "State"),
+    ("Meghalaya", "State"), ("Mizoram", "State"), ("Nagaland", "State"),
+    ("Odisha", "State"), ("Punjab", "State"), ("Rajasthan", "State"),
+    ("Sikkim", "State"), ("Tamil Nadu", "State"), ("Telangana", "State"),
+    ("Tripura", "State"), ("Uttar Pradesh", "State"), ("Uttarakhand", "State"),
+    ("West Bengal", "State"),
+    ("Andaman and Nicobar Islands", "UT"), ("Chandigarh", "UT"),
+    ("Dadra and Nagar Haveli and Daman and Diu", "UT"), ("Delhi", "UT"),
+    ("Jammu and Kashmir", "UT"), ("Ladakh", "UT"),
+    ("Lakshadweep", "UT"), ("Puducherry", "UT"),
+]
+
+
+@app.get("/api/coverage")
+def get_catalogue_coverage(db: Session = Depends(get_db)):
+    """Report honest source coverage across Central, all 28 States, and all 8 UTs."""
+    all_schemes = db.query(Scheme).all()
+    central = [s for s in all_schemes if "All India" in (s.states or [])]
+    jurisdictions = []
+    for name, j_type in ALL_STATES_AND_UTS:
+        matched = [s for s in all_schemes if name in (s.states or [])]
+        jurisdictions.append({
+            "name": name,
+            "type": j_type,
+            "total": len(matched),
+            "published": sum(1 for s in matched if s.review_status == "published"),
+            "needs_review": sum(1 for s in matched if s.review_status in ("draft", "in_review")),
+            "status": "covered" if matched else "pending_official_import",
+        })
+    return {
+        "total_records": len(all_schemes),
+        "published_records": sum(1 for s in all_schemes if s.review_status == "published"),
+        "needs_review_records": sum(1 for s in all_schemes if s.review_status in ("draft", "in_review")),
+        "central_records": len(central),
+        "jurisdictions": jurisdictions,
+    }
 
 
 @app.get("/api/questions")

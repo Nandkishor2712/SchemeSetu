@@ -98,6 +98,9 @@ class FeedbackUpdate(BaseModel):
 class SchemeUpsert(BaseModel):
     id: Optional[str] = None
     name: str = Field(..., min_length=1)
+    aliases: List[str] = Field(default_factory=list)
+    government_level: str = "Central"
+    department: str = ""
     summary: str = Field(..., min_length=1)
     benefit_summary: str = Field(..., min_length=1)
     benefit_type: str = Field(..., min_length=1)
@@ -106,12 +109,14 @@ class SchemeUpsert(BaseModel):
     states: List[str] = Field(default_factory=lambda: ["All India"])
     eligibility_rules: List[Dict[str, Any]] = Field(default_factory=list)
     eligibility_text: str = ""
+    exclusions: List[str] = Field(default_factory=list)
     required_documents: List[str] = Field(default_factory=list)
     application_steps: List[str] = Field(default_factory=list)
     official_apply_url: str = Field(..., min_length=1)
     official_source_url: str = Field(..., min_length=1)
     deadline: Optional[str] = None
     deadline_verified: bool = False
+    source_updated_date: Optional[str] = None
     last_checked_date: str = "2026-12-28"
     review_status: str = "in_review"
     reviewer_name: Optional[str] = None

@@ -61,6 +61,9 @@ class Scheme(Base):
 
     id = Column(String(64), primary_key=True, index=True)
     name = Column(String(255), nullable=False)
+    aliases = Column(JSON, nullable=False, default=list)
+    government_level = Column(String(16), nullable=False, default="Central")  # Central | State | UT
+    department = Column(String(255), nullable=False, default="")
     summary = Column(Text, nullable=False)
     benefit_summary = Column(Text, nullable=False)
     benefit_type = Column(String(64), nullable=False)  # Cash Transfer | Scholarship | Healthcare | Subsidy | Pension | Loan/Support
@@ -69,12 +72,14 @@ class Scheme(Base):
     states = Column(JSON, nullable=False, default=list)  # ["All India"] or ["Maharashtra", "Delhi", ...]
     eligibility_rules = Column(JSON, nullable=False, default=list)  # list of rule dicts
     eligibility_text = Column(Text, nullable=False, default="")
+    exclusions = Column(JSON, nullable=False, default=list)
     required_documents = Column(JSON, nullable=False, default=list)  # list of doc IDs
     application_steps = Column(JSON, nullable=False, default=list)
     official_apply_url = Column(String(512), nullable=False)
     official_source_url = Column(String(512), nullable=False)
     deadline = Column(String(120), nullable=True)
     deadline_verified = Column(Boolean, nullable=False, default=False)
+    source_updated_date = Column(String(32), nullable=True)
     last_checked_date = Column(String(32), nullable=False)
     review_status = Column(String(32), nullable=False, default="published")  # draft | in_review | published | archived
     reviewer_name = Column(String(120), nullable=True)

@@ -21,23 +21,30 @@ def seed_database(db: Session) -> None:
     for item in data.get("schemes", []):
         if item["id"] in existing_ids:
             continue
+        states_list = item.get("states", ["All India"])
+        default_gov_level = "Central" if "All India" in states_list else "State"
         scheme = Scheme(
             id=item["id"],
             name=item["name"],
+            aliases=item.get("aliases", []),
+            government_level=item.get("government_level", default_gov_level),
+            department=item.get("department", ""),
             summary=item["summary"],
             benefit_summary=item["benefit_summary"],
             benefit_type=item["benefit_type"],
             category=item["category"],
             audiences=item.get("audiences", []),
-            states=item.get("states", ["All India"]),
+            states=states_list,
             eligibility_rules=item.get("eligibility_rules", []),
             eligibility_text=item.get("eligibility_text", ""),
+            exclusions=item.get("exclusions", []),
             required_documents=item.get("required_documents", []),
             application_steps=item.get("application_steps", []),
             official_apply_url=item["official_apply_url"],
             official_source_url=item["official_source_url"],
             deadline=item.get("deadline"),
             deadline_verified=item.get("deadline_verified", False),
+            source_updated_date=item.get("source_updated_date"),
             last_checked_date=item.get("last_checked_date", "2026-12-15"),
             review_status=item.get("review_status", "published"),
             reviewer_name=item.get("reviewer_name", "SchemeSetu Editorial Team"),
