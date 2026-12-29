@@ -118,29 +118,29 @@ export default function Navigation() {
       )}
 
       <nav className="bottom-nav" aria-label="Mobile bottom navigation">
-        <NavLink to="/" end>
-          <Home size={20} />
+        <NavLink to="/" end aria-label={t('navHome')}>
+          <Home size={19} />
           <span>{t('navHome')}</span>
         </NavLink>
-        <NavLink to="/schemes">
-          <Search size={20} />
-          <span>{t('navFind')}</span>
+        <NavLink to="/schemes" aria-label={t('navFind')}>
+          <Search size={19} />
+          <span>Find</span>
         </NavLink>
-        <NavLink to="/check">
-          <CheckCircle2 size={20} />
-          <span>{t('navCheck')}</span>
+        <NavLink to="/check" aria-label={t('navCheck')}>
+          <CheckCircle2 size={19} />
+          <span>Check</span>
         </NavLink>
-        <NavLink to="/my-schemes">
-          <Bookmark size={20} />
-          <span>{t('navMySchemes')}</span>
+        <NavLink to="/my-schemes" aria-label={t('navMySchemes')}>
+          <Bookmark size={19} />
+          <span>Saved</span>
         </NavLink>
-        <NavLink to="/profile" state={profileLinkState}>
-          <User size={20} />
+        <NavLink to="/profile" state={profileLinkState} aria-label={t('navProfile')}>
+          <User size={19} />
           <span>{t('navProfile')}</span>
         </NavLink>
         {showAdminLinks && (
-          <NavLink to="/admin">
-            <ShieldCheck size={20} />
+          <NavLink to="/admin" aria-label={`${t('navAdmin')} Console`}>
+            <ShieldCheck size={19} />
             <span>{t('navAdmin')}</span>
           </NavLink>
         )}

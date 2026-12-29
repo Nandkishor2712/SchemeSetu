@@ -75,6 +75,18 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(len(cov["jurisdictions"]), 36)  # 28 States + 8 UTs
         self.assertGreater(cov["needs_review_records"], 0)
 
+    def test_admin_cannot_demote_own_admin_role(self):
+        adm = self.client.post("/api/auth/login", json={"identifier": "dhanajishrimangale1295@gmail.com", "password": "Admin@123"})
+        self.assertEqual(adm.status_code, 200)
+        token = adm.json()["access_token"]
+        admin_id = adm.json()["user"]["id"]
+        res = self.client.patch(
+            f"/api/admin/users/{admin_id}/role",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"role": "applicant"},
+        )
+        self.assertEqual(res.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

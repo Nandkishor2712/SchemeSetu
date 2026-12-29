@@ -75,14 +75,15 @@ export default function EligibilityCheckPage() {
       const nextQuestions = res.applicable_questions || [];
       const cleanProfile = res.pruned_profile || answers;
       const cleanSkipped = res.pruned_skipped || skipped;
+      const nextMatches = res.matches || [];
 
       setQuestions(nextQuestions);
-      setMatches(res.matches || []);
+      setMatches(nextMatches);
       setProfileAnswers(cleanProfile);
       setSkippedFields(cleanSkipped);
       setMatchSummary({
-        mayQualify: (res.may_qualify || []).length,
-        needsMoreInfo: (res.needs_more_info || []).length,
+        mayQualify: nextMatches.filter((m) => m.evaluation?.guidance_status === 'may_be_eligible').length,
+        needsMoreInfo: nextMatches.filter((m) => m.evaluation?.guidance_status === 'needs_more_info').length,
       });
 
       if (user) {
@@ -450,7 +451,7 @@ export default function EligibilityCheckPage() {
                             className={`btn btn-sm ${isSaved ? 'btn-primary' : 'btn-secondary'}`}
                             onClick={() => handleSave(s.id)}
                           >
-                            <Bookmark size={14} /> {isSaved ? 'Saved' : t('saveScheme')}
+                            <Bookmark size={14} /> {isSaved ? t('saved') : t('saveToMySchemes')}
                           </button>
                           {s.official_url && (
                             <a href={s.official_url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">

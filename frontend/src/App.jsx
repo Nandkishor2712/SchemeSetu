@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import { api } from './api';
 import Navigation from './components/Navigation';
+import Footer from './components/Footer';
 import SplashScreen from './components/SplashScreen';
 import HomePage from './pages/HomePage';
 import FindSchemesPage from './pages/FindSchemesPage';
@@ -130,6 +131,7 @@ function AppShell() {
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </main>
+      <Footer />
     </BrowserRouter>
   );
 }
