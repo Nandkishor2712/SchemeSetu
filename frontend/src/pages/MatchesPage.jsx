@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, HelpCircle, XCircle, AlertTriangle, Bookmark, ExternalLink } from 'lucide-react';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
 
 export default function MatchesPage() {
   const { lang, t, profileAnswers, skippedFields, user, guestSavedIds, setGuestSavedIds } = useApp();
+  const navigate = useNavigate();
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savedMap, setSavedMap] = useState({});
@@ -101,7 +102,14 @@ export default function MatchesPage() {
             const ev = s.evaluation;
             const isSaved = user ? savedMap[s.id] : guestSavedIds.includes(s.id);
             return (
-              <article key={s.id} className="card">
+              <article
+                key={s.id}
+                className="card scheme-card"
+                onClick={(e) => {
+                  if (e.target.closest('a, button')) return;
+                  navigate(`/schemes/${s.id}`);
+                }}
+              >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
                   <div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>

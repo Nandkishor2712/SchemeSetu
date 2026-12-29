@@ -1,8 +1,39 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, SkipForward, ShieldCheck, HelpCircle, Volume2, RotateCcw, Users } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  AlertTriangle,
+  Bookmark,
+  Briefcase,
+  CheckCircle2,
+  ExternalLink,
+  HelpCircle,
+  Info,
+  MapPin,
+  RotateCcw,
+  ShieldCheck,
+  Tag,
+  User,
+  Users,
+  Volume2,
+  Wallet,
+} from 'lucide-react';
 import { api } from '../api';
 import { useApp } from '../context/AppContext';
+
+const FIELD_ICONS = {
+  is_indian: ShieldCheck,
+  state: MapPin,
+  age_group: User,
+  annual_income_band: Wallet,
+  gender: User,
+  occupation: Briefcase,
+  category: Tag,
+  is_widow: Users,
+  has_disability: Info,
+  owns_land: MapPin,
+};
+
+const SENSITIVE_FIELDS = new Set(['annual_income_band', 'is_widow', 'has_disability', 'category']);
 
 export default function EligibilityCheckPage() {
   const {
@@ -12,296 +43,430 @@ export default function EligibilityCheckPage() {
     setProfileAnswers,
     skippedFields,
     setSkippedFields,
-    hasCompletedCheck,
     setHasCompletedCheck,
     familyProfiles,
     activeProfileId,
     switchFamilyProfile,
     user,
+    guestSavedIds,
+    setGuestSavedIds,
   } = useApp();
+
   const [questions, setQuestions] = useState([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [matches, setMatches] = useState([]);
+  const [matchSummary, setMatchSummary] = useState(null);
+  const [showResults, setShowResults] = useState(false);
+  const [resultTab, setResultTab] = useState('eligible');
+  const [savedMap, setSavedMap] = useState({});
   const [loading, setLoading] = useState(true);
+  const [evaluating, setEvaluating] = useState(false);
   const [loadError, setLoadError] = useState('');
-  const [showWhyAsked, setShowWhyAsked] = useState(false);
+  const [expandedWhy, setExpandedWhy] = useState({});
+  const evalSeqRef = useRef(0);
+  const resultsRef = useRef(null);
   const navigate = useNavigate();
-  const location = useLocation();
 
-  useEffect(() => {
-    if (hasCompletedCheck && !location.state?.edit) {
-      setProfileAnswers({});
-      setSkippedFields([]);
-      setHasCompletedCheck(false);
-      setCurrentIndex(0);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
-      document.activeElement.blur();
-    }
-  }, [currentIndex]);
-
-  useEffect(() => {
-    let active = true;
-    setLoadError('');
-    api.evaluateProfile(profileAnswers, skippedFields, lang)
-      .then((res) => {
-        if (!active) return;
-        const nextQuestions = res.applicable_questions || [];
-        setQuestions(nextQuestions);
-        setCurrentIndex((idx) => (nextQuestions.length > 0 ? Math.min(idx, nextQuestions.length - 1) : 0));
-      })
-      .catch((err) => {
-        if (!active) return;
-        setLoadError(err.message || 'Unable to load questions. Please check that the backend is running.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => { active = false; };
-  }, [lang]);
-
-  if (loading) return <div className="container"><p>Loading questions...</p></div>;
-  if (loadError) {
-    return (
-      <div className="container" style={{ maxWidth: 680 }}>
-        <div className="banner banner-error">{loadError}</div>
-        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
-          Retry
-        </button>
-      </div>
-    );
-  }
-
-  const currentQ = questions[currentIndex];
-  const progress = questions.length > 0 ? Math.round(((currentIndex + 1) / questions.length) * 100) : 100;
-  const remainingCount = Math.max(0, questions.length - (currentIndex + 1));
-  const activeProfile = familyProfiles.find((p) => p.id === activeProfileId);
-  const isSensitiveQ = currentQ && ['annual_income_band', 'is_widow', 'has_disability', 'category'].includes(currentQ.field);
-
-  const selectAnswer = async (value) => {
-    const field = currentQ.field;
-    const updated = { ...profileAnswers, [field]: value };
-    const nextSkipped = skippedFields.filter((f) => f !== field);
-
+  const runEvaluate = async (answers, skipped, silent = false) => {
+    const seq = ++evalSeqRef.current;
+    if (!silent) setEvaluating(true);
     try {
-      const res = await api.evaluateProfile(updated, nextSkipped, lang);
+      const res = await api.evaluateProfile(answers, skipped, lang);
+      if (seq !== evalSeqRef.current) return;
       const nextQuestions = res.applicable_questions || [];
-      const cleanProfile = res.pruned_profile || updated;
-      const cleanSkipped = res.pruned_skipped || nextSkipped;
+      const cleanProfile = res.pruned_profile || answers;
+      const cleanSkipped = res.pruned_skipped || skipped;
 
+      setQuestions(nextQuestions);
+      setMatches(res.matches || []);
       setProfileAnswers(cleanProfile);
       setSkippedFields(cleanSkipped);
-      setQuestions(nextQuestions);
+      setMatchSummary({
+        mayQualify: (res.may_qualify || []).length,
+        needsMoreInfo: (res.needs_more_info || []).length,
+      });
 
       if (user) {
         api.updateProfile({ profile_data: cleanProfile }).catch(() => {});
       }
-
-      const newPos = nextQuestions.findIndex((q) => q.field === field);
-      const nextIdx = newPos >= 0 ? newPos + 1 : currentIndex;
-      if (nextIdx < nextQuestions.length) {
-        setCurrentIndex(nextIdx);
-      } else {
-        setHasCompletedCheck(true);
-        navigate('/matches');
+      setLoadError('');
+    } catch (err) {
+      if (seq !== evalSeqRef.current) return;
+      if (silent) {
+        setLoadError(err.message || 'Unable to load eligibility rules. Please check that the backend is running.');
       }
-    } catch {
-      setProfileAnswers(updated);
-      setSkippedFields(nextSkipped);
-      if (currentIndex + 1 < questions.length) {
-        setCurrentIndex(currentIndex + 1);
-      } else {
-        setHasCompletedCheck(true);
-        navigate('/matches');
+    } finally {
+      if (seq === evalSeqRef.current) {
+        setLoading(false);
+        setEvaluating(false);
       }
     }
   };
 
-  const handleSkip = () => {
-    if (currentQ) {
-      setSkippedFields((prev) => [...new Set([...prev, currentQ.field])]);
+  useEffect(() => {
+    runEvaluate(profileAnswers, skippedFields, true);
+    if (Object.keys(profileAnswers).length > 0) {
+      setShowResults(true);
     }
-    if (currentIndex + 1 < questions.length) {
-      setCurrentIndex(currentIndex + 1);
+  }, [lang]);
+
+  useEffect(() => {
+    if (user) {
+      api.listMySchemes(lang)
+        .then((res) => {
+          const map = {};
+          (res.saved_schemes || []).forEach((item) => { map[item.scheme_id] = true; });
+          setSavedMap(map);
+        })
+        .catch(() => {});
+    }
+  }, [user, lang]);
+
+  const handleSave = async (schemeId) => {
+    if (user) {
+      await api.saveScheme({ scheme_id: schemeId, status: 'Interested' });
+      setSavedMap((prev) => ({ ...prev, [schemeId]: true }));
     } else {
-      setHasCompletedCheck(true);
-      navigate('/matches');
+      setGuestSavedIds((prev) => [...new Set([...prev, schemeId])]);
     }
   };
 
-  const handleSeeMatches = () => {
-    setHasCompletedCheck(true);
-    navigate('/matches');
+  const handleFieldChange = (field, rawValue) => {
+    let nextAnswers = { ...profileAnswers };
+    let nextSkipped = skippedFields.filter((f) => f !== field);
+
+    if (rawValue === '__skip__') {
+      delete nextAnswers[field];
+      nextSkipped = [...nextSkipped, field];
+    } else if (rawValue === '') {
+      delete nextAnswers[field];
+    } else {
+      nextAnswers[field] = rawValue;
+    }
+
+    setProfileAnswers(nextAnswers);
+    setSkippedFields(nextSkipped);
+    runEvaluate(nextAnswers, nextSkipped, false);
   };
 
   const handleReset = () => {
+    setExpandedWhy({});
+    setHasCompletedCheck(false);
+    setShowResults(false);
     setProfileAnswers({});
     setSkippedFields([]);
-    setHasCompletedCheck(false);
-    setCurrentIndex(0);
+    runEvaluate({}, [], false);
   };
 
-  const handleBack = () => {
-    if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
+  const handleFindSchemes = (e) => {
+    e.preventDefault();
+    setHasCompletedCheck(true);
+    setShowResults(true);
+    setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
   };
 
-  const speakQuestion = () => {
-    if (typeof window === 'undefined' || !window.speechSynthesis || !currentQ) return;
+  const speakIntro = () => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
-    const text = `${currentQ.label?.[lang] || currentQ.label?.en}. ${currentQ.helper?.[lang] || currentQ.helper?.en || ''}`;
+    const text = 'Citizen profile. Enter details as per your current situation. Leave any field as I am not sure if unknown. This tool provides guidance only.';
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = lang === 'hi' ? 'hi-IN' : lang === 'mr' ? 'mr-IN' : 'en-IN';
     window.speechSynthesis.speak(utter);
   };
 
-  return (
-    <div className="container" style={{ maxWidth: 680 }}>
-      <h1 style={{ marginTop: 0, marginBottom: 10 }}>{t('navCheck')}</h1>
-      <div className="card" style={{ padding: '12px 14px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Users size={18} color="var(--primary)" />
-          <label htmlFor="elig-profile-switch" style={{ fontWeight: 600 }}>Checking for:</label>
-          <select
-            id="elig-profile-switch"
-            className="select"
-            style={{ width: 'auto', minHeight: 38 }}
-            value={activeProfileId}
-            onChange={(e) => {
-              switchFamilyProfile(e.target.value);
-              setCurrentIndex(0);
-            }}
-          >
-            {familyProfiles.map((fp) => (
-              <option key={fp.id} value={fp.id}>{fp.label}</option>
-            ))}
-          </select>
+  if (loading) {
+    return (
+      <div className="elig-page">
+        <div className="elig-card" style={{ textAlign: 'center' }}>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>Loading eligibility profile...</p>
         </div>
-        <Link to="/profile" style={{ fontSize: '0.88rem' }}>Manage family profiles</Link>
       </div>
-      <div className="banner banner-info" style={{ fontSize: '0.92rem' }}>
-        <ShieldCheck size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-        <span>
-          One simple question at a time. We never ask for Aadhaar or identity documents here. You can skip any question.
-        </span>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="elig-page">
+        <div className="elig-card" style={{ maxWidth: 640 }}>
+          <div className="banner banner-error">{loadError}</div>
+          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+            Retry
+          </button>
+        </div>
       </div>
+    );
+  }
 
-      {currentQ ? (
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-            <span>Question {currentIndex + 1} of {questions.length}</span>
-            <span>{progress}%</span>
-          </div>
-          <div className="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-            <div className="progress-fill" style={{ width: `${progress}%` }} />
-          </div>
+  const hasAnyInput = Object.keys(profileAnswers).length > 0 || skippedFields.length > 0;
+  const selectedRegion = profileAnswers.state && profileAnswers.state !== 'unsure'
+    ? profileAnswers.state
+    : 'All India';
+  const matchCountLabel = hasAnyInput && matchSummary
+    ? `${matchSummary.mayQualify} likely · ${matchSummary.needsMoreInfo} more info`
+    : '—';
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-            <div>
-              <h2 style={{ marginTop: 8, marginBottom: 6, fontSize: '1.3rem' }}>
-                {currentQ.label?.[lang] || currentQ.label?.en}
-              </h2>
-              <p style={{ color: 'var(--text-muted)', marginTop: 0, marginBottom: 10 }}>
-                {currentQ.helper?.[lang] || currentQ.helper?.en}
-              </p>
-              {isSensitiveQ && (
-                <div style={{ marginBottom: 14 }}>
+  return (
+    <div className="elig-page">
+      <section className="elig-hero">
+        <div className="elig-eyebrow">
+          <Info size={14} />
+          <span>Fast eligibility matching · Guidance only · Official links</span>
+        </div>
+
+        <h1 className="elig-title">
+          Find Government Schemes You May Be Eligible For
+        </h1>
+        <p className="elig-subtitle">
+          Enter your details below. We&apos;ll show the schemes that may match your profile and the documents you may need.
+        </p>
+
+        <div className="elig-meta-pills">
+          <div className="elig-meta-pill">
+            <span>Matches</span>
+            <strong>{evaluating ? 'Updating...' : matchCountLabel}</strong>
+          </div>
+          <div className="elig-meta-pill">
+            <span>Region</span>
+            <strong>{selectedRegion}</strong>
+          </div>
+          <div className="elig-meta-pill">
+            <Users size={14} color="var(--primary)" />
+            <label htmlFor="elig-profile-switch">Profile:</label>
+            <select
+              id="elig-profile-switch"
+              className="elig-profile-select"
+              value={activeProfileId}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                switchFamilyProfile(nextId);
+                const target = familyProfiles.find((fp) => fp.id === nextId);
+                runEvaluate(target?.answers || {}, target?.skipped || [], false);
+              }}
+            >
+              {familyProfiles.map((fp) => (
+                <option key={fp.id} value={fp.id}>{fp.label}</option>
+              ))}
+            </select>
+            <Link to="/profile" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Manage</Link>
+          </div>
+        </div>
+      </section>
+
+      <form className="elig-card" onSubmit={handleFindSchemes}>
+        <div className="elig-card-header">
+          <div>
+            <h2 className="elig-card-title">Citizen profile</h2>
+            <p className="elig-card-subtitle">
+              Enter details as per your current situation. This tool guides you to schemes by published eligibility rules.
+            </p>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={speakIntro} title={t('readAloud')}>
+            <Volume2 size={15} /> {t('readAloud')}
+          </button>
+        </div>
+
+        <div className="elig-grid">
+          {questions.map((q) => {
+            const Icon = FIELD_ICONS[q.field] || Info;
+            const isSensitive = SENSITIVE_FIELDS.has(q.field);
+            const currentVal = skippedFields.includes(q.field)
+              ? '__skip__'
+              : (profileAnswers[q.field] || '');
+            const labelText = q.label?.[lang] || q.label?.en;
+            const helperText = q.helper?.[lang] || q.helper?.en;
+
+            return (
+              <div key={q.field} className="elig-field">
+                <div className="elig-field-label-row">
+                  <label htmlFor={`field-${q.field}`} className="elig-field-label">
+                    {labelText}
+                  </label>
+                  {isSensitive && (
+                    <button
+                      type="button"
+                      className="elig-why-btn"
+                      onClick={() => setExpandedWhy((prev) => ({ ...prev, [q.field]: !prev[q.field] }))}
+                    >
+                      <HelpCircle size={12} /> Why asked?
+                    </button>
+                  )}
+                </div>
+
+                <div className="elig-input-wrap">
+                  <span className="elig-input-icon" aria-hidden="true">
+                    <Icon size={16} />
+                  </span>
+                  <select
+                    id={`field-${q.field}`}
+                    className="elig-select"
+                    value={currentVal}
+                    onChange={(e) => handleFieldChange(q.field, e.target.value)}
+                  >
+                    <option value="">-- Select --</option>
+                    {q.options.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label?.[lang] || opt.label?.en}
+                      </option>
+                    ))}
+                    <option value="unsure">{t('notSure')}</option>
+                    <option value="__skip__">{t('skip')}</option>
+                  </select>
+                </div>
+
+                {isSensitive && expandedWhy[q.field] ? (
+                  <div className="elig-field-helper" style={{ color: '#1e40af' }}>
+                    {helperText} Choosing &quot;I&apos;m not sure&quot; or &quot;Skip&quot; never rejects you.
+                  </div>
+                ) : (
+                  <div className="elig-field-helper">{helperText}</div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="elig-footer">
+          <div className="elig-footer-note">
+            Guidance only — leave any field as &quot;I&apos;m not sure&quot; if unknown. We never ask for Aadhaar or bank details here.
+          </div>
+          <div className="elig-footer-actions">
+            <button type="button" className="elig-btn-reset" onClick={handleReset}>
+              <RotateCcw size={15} /> Reset
+            </button>
+            <button type="submit" className="elig-btn-submit">
+              Find Eligible Schemes
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {showResults && (() => {
+        const eligibleMatches = matches.filter((m) => m.evaluation?.guidance_status === 'may_be_eligible');
+        const needsInfoMatches = matches.filter((m) => m.evaluation?.guidance_status === 'needs_more_info');
+        const displayed = resultTab === 'eligible' ? eligibleMatches : needsInfoMatches;
+
+        return (
+          <section ref={resultsRef} className="elig-results-section" aria-live="polite">
+            <div className="elig-results-header">
+              <div>
+                <h2 className="elig-results-title">
+                  Matching Schemes ({eligibleMatches.length} likely)
+                </h2>
+              </div>
+              <div className="elig-results-tabs">
+                <button
+                  type="button"
+                  className={`elig-tab-btn ${resultTab === 'eligible' ? 'active' : ''}`}
+                  onClick={() => setResultTab('eligible')}
+                >
+                  May be eligible ({eligibleMatches.length})
+                </button>
+                <button
+                  type="button"
+                  className={`elig-tab-btn ${resultTab === 'needs_info' ? 'active' : ''}`}
+                  onClick={() => setResultTab('needs_info')}
+                >
+                  Needs more info ({needsInfoMatches.length})
+                </button>
+                <Link to="/matches" className="elig-tab-btn" style={{ textDecoration: 'none' }}>
+                  Full Match Report
+                </Link>
+              </div>
+            </div>
+
+            <div className="banner banner-warning" style={{ marginBottom: 16 }}>
+              <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{t('guidanceBanner')}</span>
+            </div>
+
+            {displayed.length === 0 ? (
+              <div className="elig-card" style={{ textAlign: 'center' }}>
+                <p style={{ margin: '0 0 12px', color: 'var(--text-muted)' }}>
+                  {resultTab === 'eligible'
+                    ? 'No schemes matched all of your current answers. Check "Needs more info" or adjust your profile filters above.'
+                    : 'No schemes in the "Needs more info" list for your current answers.'}
+                </p>
+                {resultTab === 'eligible' && needsInfoMatches.length > 0 && (
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => setShowWhyAsked(!showWhyAsked)}
+                    onClick={() => setResultTab('needs_info')}
                   >
-                    <HelpCircle size={14} /> Why am I being asked this?
+                    View {needsInfoMatches.length} scheme(s) needing more info
                   </button>
-                  {showWhyAsked && (
-                    <div className="banner banner-info" style={{ marginTop: 8, marginBottom: 0, fontSize: '0.88rem' }}>
-                      This detail is only used to check schemes whose official rules depend on it. It is never used to reject you if you choose "Skip" or "I'm not sure".
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={speakQuestion} title={t('readAloud')}>
-              <Volume2 size={16} /> {t('readAloud')}
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {currentQ.type === 'dropdown' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <select
-                  className="select"
-                  value={profileAnswers[currentQ.field] && profileAnswers[currentQ.field] !== 'unsure' ? profileAnswers[currentQ.field] : ''}
-                  onChange={(e) => {
-                    if (e.target.value) selectAnswer(e.target.value);
-                  }}
-                  aria-label={currentQ.label?.[lang] || currentQ.label?.en}
-                >
-                  <option value="">-- Select your State / UT --</option>
-                  {currentQ.options.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label?.[lang] || opt.label?.en}
-                    </option>
-                  ))}
-                </select>
+                )}
               </div>
             ) : (
-              currentQ.options.map((opt) => {
-                const selected = profileAnswers[currentQ.field] === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`option-btn ${selected ? 'selected' : ''}`}
-                    onClick={() => selectAnswer(opt.value)}
-                  >
-                    <span>{opt.label?.[lang] || opt.label?.en}</span>
-                    {selected && <Check size={18} />}
-                  </button>
-                );
-              })
-            )}
-            <button
-              type="button"
-              className={`option-btn ${profileAnswers[currentQ.field] === 'unsure' ? 'selected' : ''}`}
-              onClick={() => selectAnswer('unsure')}
-              style={{ borderStyle: 'dashed' }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <HelpCircle size={18} /> {t('notSure')}
-              </span>
-              {profileAnswers[currentQ.field] === 'unsure' && <Check size={18} />}
-            </button>
-          </div>
+              <div className="elig-results-grid">
+                {displayed.map((s) => {
+                  const ev = s.evaluation || {};
+                  const isSaved = user ? savedMap[s.id] : guestSavedIds.includes(s.id);
+                  return (
+                    <article
+                      key={s.id}
+                      className="elig-result-card"
+                      style={{ cursor: 'pointer' }}
+                      onClick={(e) => {
+                        if (e.target.closest('a, button')) return;
+                        navigate(`/schemes/${s.id}`);
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                          {ev.guidance_status === 'may_be_eligible' ? (
+                            <span className="badge badge-success"><CheckCircle2 size={13} /> {t('mayBeEligible')}</span>
+                          ) : (
+                            <span className="badge badge-warning"><HelpCircle size={13} /> {t('needsMoreInfo')}</span>
+                          )}
+                          <span className="badge badge-neutral">{s.category}</span>
+                          <span className="badge badge-neutral">{(s.states || []).join(', ')}</span>
+                        </div>
+                        <h3 style={{ margin: '0 0 6px', fontSize: '1.12rem' }}>
+                          <Link to={`/schemes/${s.id}`}>{s.name}</Link>
+                        </h3>
+                        <p style={{ margin: '0 0 10px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                          {s.benefit_amount} — {s.summary}
+                        </p>
+                        {ev.matched_rules?.length > 0 && (
+                          <div style={{ fontSize: '0.82rem', color: 'var(--success)', marginBottom: 4 }}>
+                            Fits: {ev.matched_rules.join(' · ')}
+                          </div>
+                        )}
+                        {ev.unknown_rules?.length > 0 && (
+                          <div style={{ fontSize: '0.82rem', color: 'var(--warning)' }}>
+                            Needs info: {ev.unknown_rules.join(' · ')}
+                          </div>
+                        )}
+                      </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20, gap: 10, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" className="btn btn-secondary" onClick={handleBack} disabled={currentIndex === 0}>
-                <ArrowLeft size={16} /> {t('back')}
-              </button>
-              <button type="button" className="btn btn-secondary" onClick={handleReset} title="Clear all answers">
-                <RotateCcw size={16} /> Clear
-              </button>
-            </div>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="btn btn-secondary" onClick={handleSkip}>
-                <SkipForward size={16} /> {t('skip')}
-              </button>
-              <button type="button" className="btn btn-primary" onClick={handleSeeMatches}>
-                See matches with current answers {remainingCount > 0 ? `(${remainingCount} left)` : ''} <ArrowRight size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="card">
-          <p>All questions answered!</p>
-          <button type="button" className="btn btn-primary" onClick={() => navigate('/matches')}>
-            {t('seeMatches')}
-          </button>
-        </div>
-      )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingTop: 10, borderTop: '1px solid #e2e8f0' }}>
+                        <Link to={`/schemes/${s.id}`} className="btn btn-primary btn-sm">
+                          View Documents ({(s.required_documents || []).length})
+                        </Link>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${isSaved ? 'btn-primary' : 'btn-secondary'}`}
+                            onClick={() => handleSave(s.id)}
+                          >
+                            <Bookmark size={14} /> {isSaved ? 'Saved' : t('saveScheme')}
+                          </button>
+                          {s.official_url && (
+                            <a href={s.official_url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
+                              Official <ExternalLink size={13} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })()}
     </div>
   );
 }

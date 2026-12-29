@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { User, LogOut, Trash2, Users, Plus, ShieldCheck } from 'lucide-react';
+import { User, LogOut, Trash2, Users, Plus, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { api, setToken } from '../api';
 import { useApp } from '../context/AppContext';
 
@@ -28,6 +28,7 @@ export default function ProfilePage() {
 
   // Auth form state
   const [authMode, setAuthMode] = useState('login'); // login | register | verify_reg | otp | reset
+  const [showPassword, setShowPassword] = useState(false);
   const [accountType, setAccountType] = useState('applicant');
   const [identifier, setIdentifier] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -434,7 +435,40 @@ export default function ProfilePage() {
             {(authMode === 'login' || authMode === 'register' || authMode === 'reset') && (
               <div>
                 <label className="field-label" htmlFor="auth-pass">{authMode === 'reset' ? 'New Password' : 'Password'}</label>
-                <input id="auth-pass" type="password" className="input" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+                <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                  <input
+                    id="auth-pass"
+                    type={showPassword ? 'text' : 'password'}
+                    className="input"
+                    style={{ paddingRight: 44 }}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    style={{
+                      position: 'absolute',
+                      right: 6,
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 6,
+                      cursor: 'pointer',
+                      color: 'var(--text-muted)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: 6,
+                    }}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
             )}
 

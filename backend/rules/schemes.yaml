@@ -755,3 +755,1330 @@ schemes:
         name: "कलैग्नार मगलिर उरिमाई थिट्टम (KMUT — तमिळनाडू)"
         summary: "तमिळनाडूतील पात्र कुटुंबप्रमुख महिलांना दरमहा ₹१,००० आर्थिक सहाय्य."
         benefit_summary: "₹१,००० प्रति महिना (DBT)"
+
+  - id: "nmms-scholarship"
+    name: "National Means-cum-Merit Scholarship Scheme (NMMSS)"
+    summary: "Merit-cum-means scholarship to support economically weaker meritorious students continuing from Class 9 to Class 12."
+    benefit_summary: "Not confirmed (check scholarships.gov.in for current annual scholarship amount)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current income ceiling, Class 8 exam cutoff, and NSP deadline."
+    official_apply_url: "https://scholarships.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Students studying in Class 9–12 in government/aided/local body schools who pass the state NMMS selection test. Not confirmed: verify exact parental income limit on NSP."
+    required_documents: ["aadhaar", "bonafide_or_marksheet", "income_certificate", "bank_passbook"]
+    application_steps:
+      - "Appear for the State/UT NMMS selection examination in Class 8."
+      - "If shortlisted, register and apply on scholarships.gov.in (NSP)."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Applicant must be a student"
+      - field: "age_group"
+        operator: "eq"
+        value: "under_18"
+        label: "School student (Class 9–12)"
+
+  - id: "post-matric-st"
+    name: "Post-Matric Scholarship for ST Students"
+    summary: "Financial assistance for Scheduled Tribe students pursuing post-matriculation (Class 11 onwards) education."
+    benefit_summary: "Not confirmed (tuition/compulsory fee + maintenance allowance; verify on tribal.gov.in / NSP)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current Ministry of Tribal Affairs income ceiling and state portal links."
+    official_apply_url: "https://scholarships.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Scheduled Tribe (ST) students enrolled in recognized post-matric courses within notified parental income limits."
+    required_documents: ["aadhaar", "caste_certificate", "income_certificate", "bonafide_or_marksheet", "bank_passbook"]
+    application_steps:
+      - "Confirm ST caste certificate and family income certificate."
+      - "Apply via National Scholarship Portal (scholarships.gov.in) or your State scholarship portal."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Applicant must be a student"
+      - field: "category"
+        operator: "eq"
+        value: "sc_st"
+        label: "Belongs to Scheduled Tribe (ST) category"
+
+  - id: "post-matric-minority"
+    name: "Post-Matric Scholarship Scheme for Minorities"
+    summary: "Scholarship support for meritorious students from notified minority communities studying from Class 11 up to Ph.D."
+    benefit_summary: "Not confirmed (admission/tuition fee + maintenance allowance; verify on scholarships.gov.in)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current Ministry of Minority Affairs scheme status and active NSP window."
+    official_apply_url: "https://scholarships.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Students belonging to notified minority communities in post-matric courses. Not confirmed: verify current NSP active status."
+    required_documents: ["aadhaar", "income_certificate", "bonafide_or_marksheet", "bank_passbook"]
+    application_steps:
+      - "Check active status for the current academic year on scholarships.gov.in."
+      - "Submit online application with institution verification."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Applicant must be a student"
+
+  - id: "csss-college-scholarship"
+    name: "Central Sector Scheme of Scholarships for College and University Students (PM-USP CSSS)"
+    summary: "Merit-cum-means scholarship for top Class 12 board passers pursuing regular college or university degree courses."
+    benefit_summary: "Not confirmed (verify current UG/PG annual rates on scholarships.gov.in)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm percentile cutoff (80th percentile) and parental income ceiling."
+    official_apply_url: "https://scholarships.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Regular degree students above the 80th percentile in Class 12 board exams within notified parental income limits."
+    required_documents: ["aadhaar", "bonafide_or_marksheet", "income_certificate", "bank_passbook"]
+    application_steps:
+      - "Apply via OTR on scholarships.gov.in under Department of Higher Education."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Applicant must be a college/university student"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25"]
+        label: "College student age bracket"
+
+  - id: "pm-usha"
+    name: "PM-USHA (Pradhan Mantri Uchchatar Shiksha Abhiyan)"
+    summary: "Central programme supporting state higher education institutions for infrastructure, quality, and equity access."
+    benefit_summary: "Institutional grants to state universities/colleges (not direct cash to individual students)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm whether institutional-only or any student-facing components apply."
+    official_apply_url: "https://www.education.gov.in/"
+    official_source_url: "https://www.education.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "State higher education institutions and state governments; benefits reach students through improved college facilities."
+    required_documents: ["aadhaar"]
+    application_steps:
+      - "Institutional proposals are submitted by State Higher Education Councils / Universities via Ministry of Education."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Relevant to higher education students/institutions"
+
+  - id: "pm-internship-scheme"
+    name: "PM Internship Scheme"
+    summary: "12-month paid internship programme placing young people in top companies for practical industry experience."
+    benefit_summary: "Not confirmed (monthly stipend + one-time grant; verify current terms on pminternship.mca.gov.in)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student", "worker"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current age (21-24), education, and family income exclusions on pminternship.mca.gov.in."
+    official_apply_url: "https://pminternship.mca.gov.in/"
+    official_source_url: "https://pminternship.mca.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Youth meeting age, education, and non-full-time-employment criteria. Not confirmed: verify exact round dates and income cap on pminternship.mca.gov.in."
+    required_documents: ["aadhaar", "bonafide_or_marksheet", "bank_passbook"]
+    application_steps:
+      - "Register on pminternship.mca.gov.in and complete profile."
+      - "Browse available internship opportunities and apply within the active round."
+    eligibility_rules:
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25"]
+        label: "Youth age bracket (confirm 21–24 on official portal)"
+
+  - id: "naps-apprenticeship"
+    name: "National Apprenticeship Promotion Scheme (NAPS)"
+    summary: "Supports on-the-job apprenticeship training with monthly stipend support for youth and ITI/diploma/graduates."
+    benefit_summary: "Not confirmed (stipend sharing via DBT; verify current NAPS-2 guidelines on apprenticeshipindia.gov.in)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student", "worker"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm NAPS-2 stipend limits and age criteria on apprenticeshipindia.gov.in."
+    official_apply_url: "https://www.apprenticeshipindia.gov.in/"
+    official_source_url: "https://www.apprenticeshipindia.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Indian citizens aged 14+ (18+ for hazardous industries) meeting minimum educational qualifications for the trade."
+    required_documents: ["aadhaar", "bonafide_or_marksheet", "bank_passbook"]
+    application_steps:
+      - "Register as a candidate on apprenticeshipindia.gov.in."
+      - "Complete e-KYC and apply to establishment apprenticeship openings."
+    eligibility_rules:
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40"]
+        label: "Apprenticeship training age group"
+
+  - id: "kisan-credit-card"
+    name: "Kisan Credit Card (KCC)"
+    summary: "Timely, affordable short-term credit facility for farmers, fishers, and animal husbandry keepers."
+    benefit_summary: "Not confirmed (revolving credit limit + interest subvention; confirm current rates with NABARD/banks)"
+    benefit_type: "Loan/Support"
+    category: "Agriculture"
+    audiences: ["farmer"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current interest subvention percentage and collateral-free limit."
+    official_apply_url: "https://www.jansamarth.in/"
+    official_source_url: "https://www.myscheme.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Cultivating farmers, tenant farmers, sharecroppers, SHGs, and allied fisheries/livestock farmers."
+    required_documents: ["aadhaar", "land_record", "bank_passbook"]
+    application_steps:
+      - "Apply via jansamarth.in, PM-KISAN KCC form, or your nearest cooperative/public/rural bank branch."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "farmer"
+        label: "Applicant is a farmer or allied agricultural worker"
+
+  - id: "pmfby-crop-insurance"
+    name: "Pradhan Mantri Fasal Bima Yojana (PMFBY)"
+    summary: "Crop insurance protecting farmers against yield loss from natural calamities, pests, and post-harvest risks."
+    benefit_summary: "Not confirmed (insurance cover at subsidized farmer premium; verify seasonal rates on pmfby.gov.in)"
+    benefit_type: "Healthcare"
+    category: "Agriculture"
+    audiences: ["farmer"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current Kharif/Rabi enrollment cut-off dates and state notifications."
+    official_apply_url: "https://pmfby.gov.in/"
+    official_source_url: "https://pmfby.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "All farmers (loanee and non-loanee) growing notified crops in notified areas."
+    required_documents: ["aadhaar", "land_record", "bank_passbook"]
+    application_steps:
+      - "Enroll on pmfby.gov.in, via CSC, or through your crop-loan bank before the seasonal cut-off date."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "farmer"
+        label: "Applicant is a farmer growing notified crops"
+
+  - id: "pm-kisan-maandhan"
+    name: "Pradhan Mantri Kisan Maandhan Yojana (PM-KMY)"
+    summary: "Voluntary contributory pension scheme for small and marginal farmers aged 18–40."
+    benefit_summary: "Not confirmed (assured pension at age 60; verify current monthly contribution chart on maandhan.in)"
+    benefit_type: "Pension"
+    category: "Agriculture"
+    audiences: ["farmer"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm 2-hectare landholding cap and EPFO/ESIC/NPS exclusions on maandhan.in."
+    official_apply_url: "https://maandhan.in/"
+    official_source_url: "https://maandhan.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Small and marginal farmers aged 18–40 years with cultivable land up to 2 hectares."
+    required_documents: ["aadhaar", "land_record", "bank_passbook"]
+    application_steps:
+      - "Visit maandhan.in or your nearest Common Service Centre (CSC) with Aadhaar and bank passbook."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "farmer"
+        label: "Applicant must be a farmer"
+      - field: "owns_land"
+        operator: "eq"
+        value: "yes"
+        label: "Small/marginal landholding farmer"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40"]
+        label: "Entry age 18–40 years"
+
+  - id: "pm-matsya-sampada"
+    name: "Pradhan Mantri Matsya Sampada Yojana (PMMSY)"
+    summary: "Financial subsidy for fishers, fish farmers, and cooperatives for ponds, boats, cold chains, and aquaculture."
+    benefit_summary: "Up to 40% unit cost subsidy (General) or up to 60% (SC/ST/Women)"
+    benefit_type: "Subsidy"
+    category: "Agriculture"
+    audiences: ["farmer", "entrepreneur"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on dof.gov.in; component-wise details vary by state fisheries department."
+    official_apply_url: "https://dof.gov.in/"
+    official_source_url: "https://dof.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Fishers, fish farmers, fish workers, fish vendors, SHGs, and fisheries cooperatives."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Prepare a project proposal for an approved PMMSY component."
+      - "Submit via your District Fisheries Office or State Fisheries Department."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "in"
+        value: ["farmer", "entrepreneur"]
+        label: "Fisher, fish farmer, or fisheries entrepreneur"
+
+  - id: "day-nrlm"
+    name: "Deendayal Antyodaya Yojana – National Rural Livelihoods Mission (DAY-NRLM)"
+    summary: "Supports rural poor women through Self-Help Groups (SHGs), skill building, and low-interest livelihood credit."
+    benefit_summary: "Not confirmed (SHG revolving fund, community investment fund, and interest subvention; verify on aajeevika.gov.in)"
+    benefit_type: "Loan/Support"
+    category: "Social Welfare"
+    audiences: ["family", "worker", "entrepreneur"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm state SRLM portals and SHG membership criteria."
+    official_apply_url: "https://aajeevika.gov.in/"
+    official_source_url: "https://aajeevika.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Rural poor households organized into women's Self-Help Groups (SHGs)."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Contact your Gram Panchayat or Block Mission Management Unit (BMMU) to join or form an SHG."
+    eligibility_rules:
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Rural women's Self-Help Group programme"
+
+  - id: "mgnregs"
+    name: "Mahatma Gandhi National Rural Employment Guarantee Scheme (MGNREGS)"
+    summary: "Legal guarantee of up to 100 days of unskilled manual wage employment per financial year to rural households."
+    benefit_summary: "Not confirmed (state-notified daily wage rates; verify on nrega.nic.in)"
+    benefit_type: "Cash Transfer"
+    category: "Social Welfare"
+    audiences: ["worker", "family"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm state-wise notified wage rates and Job Card registration flow."
+    official_apply_url: "https://nrega.nic.in/"
+    official_source_url: "https://nrega.nic.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Adult members of rural households willing to do unskilled manual work."
+    required_documents: ["aadhaar", "ration_or_residence", "bank_passbook"]
+    application_steps:
+      - "Apply for a Job Card at your Gram Panchayat."
+      - "Submit a written or oral work demand to receive work within 15 days."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "in"
+        value: ["worker", "farmer"]
+        label: "Rural household member seeking wage employment"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59", "60_plus"]
+        label: "Adult applicant (18+)"
+
+  - id: "eshram-portal"
+    name: "e-Shram (National Database for Unorganised Workers)"
+    summary: "Free registration for unorganised workers providing a Universal Account Number (UAN) and welfare scheme linkage."
+    benefit_summary: "Not confirmed (UAN card + linkage to social security schemes; verify on eshram.gov.in)"
+    benefit_type: "Social Welfare"
+    category: "Social Welfare"
+    audiences: ["worker"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: kept separate from PMSBY; verify current eshram.gov.in guidelines."
+    official_apply_url: "https://eshram.gov.in/"
+    official_source_url: "https://eshram.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Unorganised workers aged 16–59 years who are not EPFO/ESIC members."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Register for free on eshram.gov.in or at a CSC using Aadhaar-linked mobile and bank passbook."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "worker"
+        label: "Unorganised sector worker"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59"]
+        label: "Age 16–59 years"
+
+  - id: "atal-pension-yojana"
+    name: "Atal Pension Yojana (APY)"
+    summary: "Government-backed contributory pension scheme providing guaranteed monthly pension after age 60."
+    benefit_summary: "Not confirmed (₹1,000–₹5,000/month pension options; verify on npscra.nsdl.co.in)"
+    benefit_type: "Pension"
+    category: "Social Welfare"
+    audiences: ["worker", "entrepreneur", "family"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm income-taxpayer exclusion and 18-40 entry age rules."
+    official_apply_url: "https://www.npscra.nsdl.co.in/"
+    official_source_url: "https://www.myscheme.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Indian citizens aged 18–40 years with a savings bank account (income tax payers excluded)."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Approach your bank branch or use net banking to enroll in Atal Pension Yojana."
+    eligibility_rules:
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40"]
+        label: "Entry age 18–40 years"
+
+  - id: "pm-sym"
+    name: "Pradhan Mantri Shram Yogi Maandhan (PM-SYM)"
+    summary: "Voluntary contributory old-age pension scheme for unorganised workers aged 18–40."
+    benefit_summary: "Not confirmed (assured monthly pension at age 60; verify on maandhan.in)"
+    benefit_type: "Pension"
+    category: "Social Welfare"
+    audiences: ["worker"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm ₹15,000/month income cap and EPFO/ESIC exclusions on maandhan.in."
+    official_apply_url: "https://maandhan.in/"
+    official_source_url: "https://maandhan.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Unorganised workers aged 18–40 with monthly income up to ₹15,000."
+    required_documents: ["aadhaar", "bank_passbook", "eshram_or_work_proof"]
+    application_steps:
+      - "Enroll at maandhan.in or your nearest CSC with Aadhaar and savings bank account."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "worker"
+        label: "Unorganised worker"
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40"]
+        label: "Entry age 18–40 years"
+
+  - id: "pmsby-accident-insurance"
+    name: "Pradhan Mantri Suraksha Bima Yojana (PMSBY)"
+    summary: "Low-cost annual accidental death and disability insurance cover for bank account holders."
+    benefit_summary: "Not confirmed (accidental death/disability cover; verify current annual premium on financialservices.gov.in)"
+    benefit_type: "Healthcare"
+    category: "Social Welfare"
+    audiences: ["worker", "family", "farmer"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: kept separate from PMJJBY; confirm ₹20/year premium and 18–70 age rules."
+    official_apply_url: "https://www.jansuraksha.gov.in/"
+    official_source_url: "https://financialservices.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Savings bank / post office account holders aged 18–70 years."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Enroll via your bank branch, net banking, or BC/CSC with auto-debit consent."
+    eligibility_rules:
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59", "60_plus"]
+        label: "Age 18–70 years"
+
+  - id: "pmjjby-life-insurance"
+    name: "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)"
+    summary: "Renewable one-year life insurance cover for death due to any reason, linked to a bank/post office account."
+    benefit_summary: "Not confirmed (₹2 lakh life cover; verify current annual premium on jansuraksha.gov.in)"
+    benefit_type: "Healthcare"
+    category: "Social Welfare"
+    audiences: ["worker", "family", "farmer"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: kept separate from PMSBY; confirm ₹436/year premium and 18–50 entry age."
+    official_apply_url: "https://www.jansuraksha.gov.in/"
+    official_source_url: "https://financialservices.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Bank/post office account holders aged 18–50 years."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Submit consent-cum-declaration form at your bank branch or via net banking."
+    eligibility_rules:
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59"]
+        label: "Entry age 18–50 years"
+
+  - id: "pm-svanidhi"
+    name: "PM SVANidhi (PM Street Vendor's AtmaNirbhar Nidhi)"
+    summary: "Collateral-free working capital micro-loans with interest subsidy and digital cashback for street vendors."
+    benefit_summary: "Not confirmed (tiered working capital loans + 7% interest subsidy; verify on pmsvanidhi.mohua.gov.in)"
+    benefit_type: "Loan/Support"
+    category: "Entrepreneurship"
+    audiences: ["entrepreneur", "worker"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: kept separate from Mudra; confirm current lending window on pmsvanidhi.mohua.gov.in."
+    official_apply_url: "https://pmsvanidhi.mohua.gov.in/"
+    official_source_url: "https://pmsvanidhi.mohua.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Urban/peri-urban street vendors possessing a Certificate of Vending or Letter of Recommendation."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Apply on pmsvanidhi.mohua.gov.in or via nearest CSC."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "in"
+        value: ["entrepreneur", "worker"]
+        label: "Street vendor / micro-trader"
+
+  - id: "national-career-service"
+    name: "National Career Service (NCS)"
+    summary: "Ministry of Labour portal connecting job seekers with verified employers, career counseling, and skill providers."
+    benefit_summary: "Free job matching, career counseling, and Model Career Centre services"
+    benefit_type: "Loan/Support"
+    category: "Education"
+    audiences: ["worker", "student"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: verify ncs.gov.in registration requirements."
+    official_apply_url: "https://www.ncs.gov.in/"
+    official_source_url: "https://www.ncs.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "All Indian job seekers, students, and workers."
+    required_documents: ["aadhaar"]
+    application_steps:
+      - "Register as a Job Seeker on ncs.gov.in and build your profile."
+    eligibility_rules:
+      - field: "age_group"
+        operator: "in"
+        value: ["18_25", "26_40", "41_59"]
+        label: "Working-age job seeker"
+
+  - id: "pmegp"
+    name: "Prime Minister's Employment Generation Programme (PMEGP)"
+    summary: "Credit-linked subsidy scheme for setting up new micro-enterprises in manufacturing and service sectors."
+    benefit_summary: "Not confirmed (margin money subsidy 15%–35%; verify on kviconline.gov.in)"
+    benefit_type: "Subsidy"
+    category: "Entrepreneurship"
+    audiences: ["entrepreneur"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current project cost ceilings and 8th-pass rule on kviconline.gov.in."
+    official_apply_url: "https://www.kviconline.gov.in/pmegpeportal/"
+    official_source_url: "https://www.myscheme.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Individuals aged 18+ setting up a new micro-enterprise (new units only)."
+    required_documents: ["aadhaar", "udyam_or_business_plan", "bank_passbook"]
+    application_steps:
+      - "Submit project proposal online at kviconline.gov.in/pmegpeportal/."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "entrepreneur"
+        label: "Starting a new micro-enterprise"
+
+  - id: "pmmvy-maternity"
+    name: "Pradhan Mantri Matru Vandana Yojana (PMMVY)"
+    summary: "Maternity cash benefit supporting pregnant women and lactating mothers for nutrition and wage-loss compensation."
+    benefit_summary: "Not confirmed (installment cash benefit via DBT; verify current PMMVY 2.0 rules on wcd.nic.in)"
+    benefit_type: "Cash Transfer"
+    category: "Social Welfare"
+    audiences: ["family"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm PMMVY 2.0 second-girl-child rules and income criteria."
+    official_apply_url: "https://pmmvy.wcd.gov.in/"
+    official_source_url: "https://wcd.nic.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Eligible pregnant women and lactating mothers (excluding regular government/PSU employees)."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Register through your Anganwadi Centre / ASHA worker or pmmvy.wcd.gov.in."
+    eligibility_rules:
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Pregnant woman or lactating mother"
+
+  - id: "saksham-anganwadi-poshan"
+    name: "Saksham Anganwadi and POSHAN 2.0"
+    summary: "Nutrition, early childhood care, and maternal health services delivered through Anganwadi centres."
+    benefit_summary: "Supplementary nutrition, growth monitoring, and early childhood care via Anganwadi"
+    benefit_type: "Healthcare"
+    category: "Social Welfare"
+    audiences: ["family"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm Poshan Tracker enrollment flow via local Anganwadi."
+    official_apply_url: "https://wcd.nic.in/"
+    official_source_url: "https://wcd.nic.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Children under 6 years, adolescent girls (where applicable), pregnant women, and lactating mothers."
+    required_documents: ["aadhaar"]
+    application_steps:
+      - "Visit your nearest Anganwadi Centre to enroll in nutrition and early childhood services."
+    eligibility_rules: []
+
+  - id: "beti-bachao-beti-padhao"
+    name: "Beti Bachao Beti Padhao (BBBP)"
+    summary: "National initiative promoting survival, protection, and education of the girl child (awareness & district-level convergence; not a direct cash scheme)."
+    benefit_summary: "District-level girl child education & protection support (no direct cash transfer)"
+    benefit_type: "Education"
+    category: "Education"
+    audiences: ["student", "family"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: clarify that BBBP is not a direct cash-transfer scheme."
+    official_apply_url: "https://wcd.nic.in/"
+    official_source_url: "https://wcd.nic.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Implemented through district administrations and schools; no individual cash-claim form."
+    required_documents: []
+    application_steps:
+      - "Contact your District Women & Child Development Office or school for local BBBP initiatives."
+    eligibility_rules: []
+
+  - id: "maharashtra-majhi-kanya-bhagyashree"
+    name: "Majhi Kanya Bhagyashree Scheme (Maharashtra)"
+    summary: "Maharashtra state scheme encouraging education and financial security for girl children."
+    benefit_summary: "Not confirmed (state fixed-deposit benefit; verify current Maharashtra WCD rules)"
+    benefit_type: "Cash Transfer"
+    category: "Social Welfare"
+    audiences: ["family", "student"]
+    states: ["Maharashtra"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: state-specific to Maharashtra; confirm income limit and bank FD amounts."
+    official_apply_url: "https://womenchild.maharashtra.gov.in/"
+    official_source_url: "https://womenchild.maharashtra.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Maharashtra resident families with girl child(ren) meeting state income and family-planning norms."
+    required_documents: ["aadhaar", "ration_or_residence", "income_certificate", "bank_passbook"]
+    application_steps:
+      - "Apply through your local Anganwadi / Gram Sevak / Municipal Ward office in Maharashtra."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Maharashtra"
+        label: "Must reside in Maharashtra"
+
+  - id: "delhi-ladli-scheme"
+    name: "Delhi Ladli Scheme (Delhi)"
+    summary: "Delhi Government financial assistance for girl children born and studying in Delhi."
+    benefit_summary: "Not confirmed (milestone-based maturity deposits; verify on wcd.delhi.gov.in)"
+    benefit_type: "Cash Transfer"
+    category: "Education"
+    audiences: ["family", "student"]
+    states: ["Delhi"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: state-specific to Delhi; confirm income ceiling and school renewal rules."
+    official_apply_url: "https://wcd.delhi.gov.in/"
+    official_source_url: "https://wcd.delhi.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Girl child born in Delhi whose parents reside in Delhi for 3+ years with income within state limit."
+    required_documents: ["aadhaar", "ration_or_residence", "income_certificate"]
+    application_steps:
+      - "Apply via school or District WCD office in Delhi (or e-District Delhi)."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Delhi"
+        label: "Must reside in Delhi"
+
+  - id: "ddrs-disability-rehab"
+    name: "Deendayal Disabled Rehabilitation Scheme (DDRS)"
+    summary: "Grants to NGOs/institutions running special schools, early intervention, and vocational centres for persons with disabilities."
+    benefit_summary: "Free/subsidized rehabilitation & special education services via supported centres"
+    benefit_type: "Healthcare"
+    category: "Disability Support"
+    audiences: ["disability"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm DEPwD portal link for locating DDRS-supported centres."
+    official_apply_url: "https://depwd.gov.in/"
+    official_source_url: "https://depwd.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Persons with disabilities seeking rehabilitation via DEPwD-supported NGOs/special schools."
+    required_documents: ["aadhaar", "udid_card"]
+    application_steps:
+      - "Check DEPwD-supported centres in your district via depwd.gov.in."
+    eligibility_rules:
+      - field: "has_disability"
+        operator: "eq"
+        value: "yes"
+        label: "Person with certified disability"
+
+  - id: "maharashtra-shravan-bal-seva"
+    name: "Shravan Bal Seva Rajya Nivruttivetan Yojana (Maharashtra)"
+    summary: "Maharashtra state monthly pension for destitute senior citizens aged 65+."
+    benefit_summary: "Not confirmed (monthly state pension; verify current amount on aaplesarkar.mahaonline.gov.in)"
+    benefit_type: "Pension"
+    category: "Social Welfare"
+    audiences: ["senior_citizen"]
+    states: ["Maharashtra"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: state-specific to Maharashtra; confirm age 65+ and income limit."
+    official_apply_url: "https://aaplesarkar.mahaonline.gov.in/"
+    official_source_url: "https://sjsa.maharashtra.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Maharashtra residents aged 65+ meeting state income/destitute criteria."
+    required_documents: ["aadhaar", "age_proof", "income_certificate", "ration_or_residence", "bank_passbook"]
+    application_steps:
+      - "Apply via Aaple Sarkar portal or local Tehsil / Setu Kendra in Maharashtra."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Maharashtra"
+        label: "Must reside in Maharashtra"
+      - field: "age_group"
+        operator: "eq"
+        value: "60_plus"
+        label: "Senior citizen (65+ for Shravan Bal)"
+
+  - id: "ayushman-bharat-pmjay"
+    name: "Ayushman Bharat – Pradhan Mantri Jan Arogya Yojana (AB PM-JAY)"
+    summary: "Cashless secondary and tertiary hospital care up to ₹5 lakh per family per year for eligible vulnerable households."
+    benefit_summary: "Up to ₹5,00,000 per family per year cashless hospitalization cover"
+    benefit_type: "Healthcare"
+    category: "Healthcare"
+    audiences: ["family", "worker", "senior_citizen"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm state-by-state SECC/ration-card eligibility criteria on beneficiary.nha.gov.in."
+    official_apply_url: "https://beneficiary.nha.gov.in/"
+    official_source_url: "https://nha.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Families listed in SECC 2011 / state-extended beneficiary lists (check status on beneficiary.nha.gov.in)."
+    required_documents: ["aadhaar", "ration_or_residence"]
+    application_steps:
+      - "Check your family eligibility on beneficiary.nha.gov.in or via Ayushman App."
+      - "Complete e-KYC to download your Ayushman Card."
+    eligibility_rules:
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l"]
+        label: "Low-income / SECC-listed household"
+
+  - id: "pmay-gramin"
+    name: "Pradhan Mantri Awaas Yojana – Gramin (PMAY-G)"
+    summary: "Financial assistance for rural houseless households and families in kutcha houses to build a 25 sq.m. pucca home."
+    benefit_summary: "₹1.20 lakh (plain areas) or ₹1.30 lakh (hilly/IAP areas) + ₹12,000 toilet + MGNREGA wages"
+    benefit_type: "Subsidy"
+    category: "Social Welfare"
+    audiences: ["family", "farmer", "worker"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified against dord.gov.in / umang.gov.in."
+    official_apply_url: "https://pmayg.nic.in/"
+    official_source_url: "https://dord.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Rural houseless or kutcha-house families identified via SECC / Awaas+ and validated by Gram Sabha."
+    required_documents: ["aadhaar", "ration_or_residence", "bank_passbook"]
+    application_steps:
+      - "Check your name on the Awaas+ / PMAY-G list at your Gram Panchayat or Block Development Office."
+    eligibility_rules:
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l"]
+        label: "Rural low-income household (confirm SECC/Awaas+ list)"
+
+  - id: "nfsa-onorc"
+    name: "National Food Security Act (NFSA) & One Nation One Ration Card (ONORC)"
+    summary: "Subsidized monthly foodgrains (35 kg for AAY families; 5 kg/person for Priority Households) usable nationwide."
+    benefit_summary: "35 kg/family/month (AAY) or 5 kg/person/month (PHH) subsidized foodgrains"
+    benefit_type: "Subsidy"
+    category: "Social Welfare"
+    audiences: ["family", "worker"]
+    states: ["All India"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-28"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on nfsa.gov.in."
+    official_apply_url: "https://nfsa.gov.in/"
+    official_source_url: "https://nfsa.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Households holding valid AAY or Priority Household (PHH) ration cards issued by State/UT PDS."
+    required_documents: ["aadhaar", "ration_or_residence"]
+    application_steps:
+      - "Apply for a Ration Card on your State/UT Food & Civil Supplies portal (linked on nfsa.gov.in)."
+      - "Ensure Aadhaar seeding to use ONORC portability at any Fair Price Shop."
+    eligibility_rules:
+      - field: "annual_income_band"
+        operator: "in"
+        value: ["below_1l", "1l_to_2_5l"]
+        label: "Eligible low-income / PHH / AAY household"
+
+  - id: "jal-jeevan-mission"
+    name: "Jal Jeevan Mission (Har Ghar Jal)"
+    summary: "Provides functional household tap water connections to every rural household."
+    benefit_summary: "Household tap water connection via Gram Panchayat / State Water Mission"
+    benefit_type: "Subsidy"
+    category: "Social Welfare"
+    audiences: ["family"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm local Gram Panchayat / Village Water & Sanitation Committee process."
+    official_apply_url: "https://jaljeevanmission.gov.in/"
+    official_source_url: "https://jaljeevanmission.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Rural households without a functional tap water connection."
+    required_documents: ["aadhaar", "ration_or_residence"]
+    application_steps:
+      - "Contact your Gram Panchayat or Village Water & Sanitation Committee (VWSC)."
+    eligibility_rules: []
+
+  - id: "swachh-bharat-mission"
+    name: "Swachh Bharat Mission (Gramin & Urban — IHHL Toilet Support)"
+    summary: "Financial incentive for eligible households without an individual household toilet."
+    benefit_summary: "Not confirmed (typically ₹12,000 for IHHL in rural areas; verify on sbm.gov.in)"
+    benefit_type: "Subsidy"
+    category: "Social Welfare"
+    audiences: ["family"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm SBM-G / SBM-U 2.0 application portals and urban vs rural rules."
+    official_apply_url: "https://swachhbharatmission.ddws.gov.in/"
+    official_source_url: "https://swachhbharatmission.ddws.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Eligible rural/urban households without an individual household latrine."
+    required_documents: ["aadhaar", "bank_passbook"]
+    application_steps:
+      - "Apply via Gram Panchayat / Urban Local Body or sbm.gov.in."
+    eligibility_rules: []
+
+  - id: "maharashtra-mjpjay"
+    name: "Mahatma Jyotirao Phule Jan Arogya Yojana (Maharashtra)"
+    summary: "Maharashtra state cashless health insurance cover for eligible families."
+    benefit_summary: "Not confirmed (cashless hospitalization cover; verify current ₹5L integrated AB-PMJAY/MJPJAY rules on jeevandayee.gov.in)"
+    benefit_type: "Healthcare"
+    category: "Healthcare"
+    audiences: ["family"]
+    states: ["Maharashtra"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: state-specific to Maharashtra; confirm ration card eligibility."
+    official_apply_url: "https://www.jeevandayee.gov.in/"
+    official_source_url: "https://www.jeevandayee.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Maharashtra families holding eligible ration cards / state-notified categories."
+    required_documents: ["aadhaar", "ration_or_residence"]
+    application_steps:
+      - "Visit an empanelled hospital's Arogya Mitra desk with your Ration Card and Aadhaar."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Maharashtra"
+        label: "Must reside in Maharashtra"
+
+  - id: "startup-india"
+    name: "Startup India (DPIIT Recognition & Seed Fund)"
+    summary: "DPIIT recognition, tax exemptions, compliance relief, and seed funding access for innovative Indian startups."
+    benefit_summary: "Not confirmed (tax/IPR benefits + Seed Fund support via incubators; verify on startupindia.gov.in)"
+    benefit_type: "Loan/Support"
+    category: "Entrepreneurship"
+    audiences: ["entrepreneur"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm entity age (<10 yrs) and turnover (<₹100 Cr) rules on startupindia.gov.in."
+    official_apply_url: "https://www.startupindia.gov.in/"
+    official_source_url: "https://www.startupindia.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Incorporated Pvt Ltd, LLP, or Partnership firm working towards innovation/scalable business."
+    required_documents: ["udyam_or_business_plan", "bank_passbook"]
+    application_steps:
+      - "Register on startupindia.gov.in and apply for DPIIT Recognition."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "entrepreneur"
+        label: "Entrepreneur / startup founder"
+
+  - id: "stand-up-india"
+    name: "Stand-Up India Scheme"
+    summary: "Facilitates bank loans between ₹10 lakh and ₹1 crore for SC/ST and women entrepreneurs setting up greenfield enterprises."
+    benefit_summary: "Not confirmed (composite bank loan ₹10 lakh – ₹1 crore; verify on standupmitra.in)"
+    benefit_type: "Loan/Support"
+    category: "Entrepreneurship"
+    audiences: ["entrepreneur"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm SC/ST or woman 51% shareholding requirement on standupmitra.in."
+    official_apply_url: "https://www.standupmitra.in/"
+    official_source_url: "https://www.standupmitra.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "SC/ST and/or women entrepreneurs aged 18+ starting a greenfield enterprise in manufacturing, services, or trading."
+    required_documents: ["aadhaar", "caste_certificate", "udyam_or_business_plan", "bank_passbook"]
+    application_steps:
+      - "Apply via standupmitra.in, jansamarth.in, or a Scheduled Commercial Bank branch."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "entrepreneur"
+        label: "Entrepreneur starting a greenfield enterprise"
+
+  - id: "maharashtra-state-innovation"
+    name: "Maharashtra State Innovation & Startup Support (MSInS)"
+    summary: "Maharashtra state startup recognition, patent/quality testing reimbursement, and incubator support."
+    benefit_summary: "Not confirmed (reimbursements & grants; verify current MSInS guidelines on msins.in)"
+    benefit_type: "Loan/Support"
+    category: "Entrepreneurship"
+    audiences: ["entrepreneur"]
+    states: ["Maharashtra"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: state-specific to Maharashtra; confirm active MSInS cohorts."
+    official_apply_url: "https://msins.in/"
+    official_source_url: "https://msins.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "DPIIT-recognized startups registered in Maharashtra."
+    required_documents: ["udyam_or_business_plan", "bank_passbook"]
+    application_steps:
+      - "Register on msins.in and apply for state startup support schemes."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Maharashtra"
+        label: "Startup registered in Maharashtra"
+      - field: "occupation"
+        operator: "eq"
+        value: "entrepreneur"
+        label: "Entrepreneur / startup founder"
+
+  - id: "post-matric-sc"
+    name: "Post-Matric Scholarship for SC Students"
+    aliases: ["PMS-SC", "SC Post Matric Scholarship"]
+    government_level: "Central"
+    department: "Department of Social Justice and Empowerment"
+    summary: "Tuition fee reimbursement and maintenance allowance for Scheduled Caste students pursuing post-matriculation studies."
+    benefit_summary: "Not confirmed (tuition/compulsory fees + maintenance allowance; verify on scholarships.gov.in)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current ₹2.50 lakh parental income ceiling and 60:40 central-state DBT share."
+    official_apply_url: "https://scholarships.gov.in/"
+    official_source_url: "https://www.myscheme.gov.in/schemes/pms-sc"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Scheduled Caste (SC) students enrolled in Class 11 onwards with parental income up to ₹2,50,000/year."
+    required_documents: ["aadhaar", "caste_certificate", "income_certificate", "bonafide_or_marksheet", "bank_passbook"]
+    application_steps:
+      - "Apply via scholarships.gov.in or your State Scholarship portal (e.g., MahaDBT)."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Applicant must be a student"
+      - field: "category"
+        operator: "eq"
+        value: "sc_st"
+        label: "Belongs to Scheduled Caste (SC) category"
+
+  - id: "post-matric-obc"
+    name: "PM-YASASVI Post-Matric Scholarship for OBC, EBC & DNT Students"
+    aliases: ["PM-YASASVI", "OBC Post Matric Scholarship"]
+    government_level: "Central"
+    department: "Department of Social Justice and Empowerment"
+    summary: "Financial assistance for OBC, EBC, and DNT students studying in post-matriculation courses."
+    benefit_summary: "Not confirmed (academic allowance + tuition support; verify on scholarships.gov.in)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student"]
+    states: ["All India"]
+    is_popular: false
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "in_review"
+    reviewer_name: "SchemeSetu Catalogue Expansion"
+    verification_notes: "Needs human review: confirm current PM-YASASVI income limit and state portal routing."
+    official_apply_url: "https://scholarships.gov.in/"
+    official_source_url: "https://socialjustice.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "OBC/EBC/DNT students enrolled in post-matric courses within notified parental income limits."
+    required_documents: ["aadhaar", "caste_certificate", "income_certificate", "bonafide_or_marksheet", "bank_passbook"]
+    application_steps:
+      - "Apply via scholarships.gov.in or State Scholarship portal."
+    eligibility_rules:
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Applicant must be a student"
+      - field: "category"
+        operator: "eq"
+        value: "obc"
+        label: "Belongs to OBC / EBC / DNT category"
+
+  - id: "mp-ladli-behna"
+    name: "Mukhyamantri Ladli Behna Yojana (Madhya Pradesh)"
+    aliases: ["Ladli Behna", "MP Ladli Bahna"]
+    government_level: "State"
+    department: "Women and Child Development Department, Government of Madhya Pradesh"
+    summary: "Monthly direct financial assistance for eligible women residents of Madhya Pradesh."
+    benefit_summary: "Monthly DBT financial assistance (confirm current ₹1,250+ rate on cmladlibahna.mp.gov.in)"
+    benefit_type: "Cash Transfer"
+    category: "Social Welfare"
+    audiences: ["family", "widow"]
+    states: ["Madhya Pradesh"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on cmladlibahna.mp.gov.in / mp.gov.in. State-specific to Madhya Pradesh."
+    official_apply_url: "https://cmladlibahna.mp.gov.in/"
+    official_source_url: "https://cmladlibahna.mp.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Permanent women residents of Madhya Pradesh (married, widowed, divorced, deserted) meeting age, land (<=5 acres), non-taxpayer, and non-4-wheeler rules."
+    exclusions: ["Income tax payers", "Government/PSU employees or pensioners", "MP/MLA families", "Families owning >5 acres land or a four-wheeler (excluding tractors)"]
+    required_documents: ["aadhaar", "ration_or_residence", "bank_passbook"]
+    application_steps:
+      - "Ensure Samagra ID and Aadhaar e-KYC are completed and bank account is DBT-enabled."
+      - "Apply at Gram Panchayat / Ward office / camp via cmladlibahna.mp.gov.in."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Madhya Pradesh"
+        label: "Must reside in Madhya Pradesh"
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Applicant must be a woman"
+
+  - id: "wb-lakshmir-bhandar"
+    name: "Lakshmir Bhandar Scheme (West Bengal)"
+    aliases: ["Lakshmir Bhandar", "WB Women Assistance"]
+    government_level: "State"
+    department: "Department of Women & Child Development and Social Welfare, Government of West Bengal"
+    summary: "Monthly direct financial assistance for women aged 25–60 enrolled under Swasthya Sathi in West Bengal."
+    benefit_summary: "₹1,200/month (SC/ST) or ₹1,000/month (General/Other) via DBT"
+    benefit_type: "Cash Transfer"
+    category: "Social Welfare"
+    audiences: ["family", "widow"]
+    states: ["West Bengal"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on socialsecurity.wb.gov.in. State-specific to West Bengal."
+    official_apply_url: "https://www.socialsecurity.wb.gov.in/"
+    official_source_url: "https://www.socialsecurity.wb.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Permanent women residents of West Bengal aged 25–60 years enrolled under Swasthya Sathi (regular govt employees/pensioners excluded)."
+    exclusions: ["Permanent or retired government/PSU/local body employees drawing regular salary or pension"]
+    required_documents: ["aadhaar", "caste_certificate", "bank_passbook"]
+    application_steps:
+      - "Collect free application form at Duare Sarkar camp or local BDO / Municipality office."
+      - "Submit with Swasthya Sathi Card, Aadhaar, and single Aadhaar-linked bank passbook."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "West Bengal"
+        label: "Must reside in West Bengal"
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Applicant must be a woman"
+      - field: "age_group"
+        operator: "in"
+        value: ["26_40", "41_59"]
+        label: "Age 25–60 years"
+
+  - id: "wb-kanyashree"
+    name: "Kanyashree Prakalpa (West Bengal)"
+    aliases: ["Kanyashree", "K1 K2 Scholarship WB"]
+    government_level: "State"
+    department: "Department of Women Development and Social Welfare, Government of West Bengal"
+    summary: "Annual scholarship (₹1,000/year) and one-time grant (₹25,000) for unmarried girl students in West Bengal."
+    benefit_summary: "₹1,000/year (ages 13–18, K1) + ₹25,000 one-time grant (ages 18–19, K2)"
+    benefit_type: "Scholarship"
+    category: "Education"
+    audiences: ["student", "family"]
+    states: ["West Bengal"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on wbkanyashree.gov.in. State-specific to West Bengal."
+    official_apply_url: "https://www.wbkanyashree.gov.in/"
+    official_source_url: "https://www.wbkanyashree.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Unmarried girl students residing in West Bengal enrolled in recognized schools/colleges/vocational courses (ages 13–19)."
+    required_documents: ["aadhaar", "age_proof", "bonafide_or_marksheet", "bank_passbook"]
+    application_steps:
+      - "Collect free application form from your school/college head of institution."
+      - "Submit with age proof, enrollment proof, and student's own bank passbook."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "West Bengal"
+        label: "Must reside in West Bengal"
+      - field: "gender"
+        operator: "eq"
+        value: "female"
+        label: "Applicant must be female"
+      - field: "occupation"
+        operator: "eq"
+        value: "student"
+        label: "Enrolled student"
+      - field: "age_group"
+        operator: "in"
+        value: ["under_18", "18_25"]
+        label: "Age 13–19 years"
+
+  - id: "up-old-age-pension"
+    name: "Uttar Pradesh Old Age Pension Scheme (Vridhavastha Pension)"
+    aliases: ["UP Old Age Pension", "SSPY UP"]
+    government_level: "State"
+    department: "Social Welfare Department, Government of Uttar Pradesh"
+    summary: "Monthly state old-age pension for senior citizens aged 60+ in Uttar Pradesh."
+    benefit_summary: "Monthly state pension via DBT (confirm current rate on sspy-up.gov.in)"
+    benefit_type: "Pension"
+    category: "Social Welfare"
+    audiences: ["senior_citizen"]
+    states: ["Uttar Pradesh"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on sspy-up.gov.in. State-specific to Uttar Pradesh."
+    official_apply_url: "https://sspy-up.gov.in/"
+    official_source_url: "https://sspy-up.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Uttar Pradesh residents aged 60 years or older meeting state low-income limits."
+    required_documents: ["aadhaar", "age_proof", "income_certificate", "bank_passbook"]
+    application_steps:
+      - "Apply online at sspy-up.gov.in or via nearest CSC."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Uttar Pradesh"
+        label: "Must reside in Uttar Pradesh"
+      - field: "age_group"
+        operator: "eq"
+        value: "60_plus"
+        label: "Age 60 years or older"
+
+  - id: "up-kanya-sumangala"
+    name: "Mukhyamantri Kanya Sumangala Yojana (Uttar Pradesh)"
+    aliases: ["Kanya Sumangala", "MKSY UP"]
+    government_level: "State"
+    department: "Women Welfare Department, Government of Uttar Pradesh"
+    summary: "Six-stage conditional financial assistance from birth to graduation for girl children in Uttar Pradesh."
+    benefit_summary: "6-stage DBT financial assistance (confirm current total grant on mksy.up.gov.in)"
+    benefit_type: "Cash Transfer"
+    category: "Education"
+    audiences: ["family", "student"]
+    states: ["Uttar Pradesh"]
+    is_popular: true
+    version: "2026.1"
+    last_checked_date: "2026-12-29"
+    review_status: "published"
+    reviewer_name: "SchemeSetu Research Assistant"
+    verification_notes: "Verified on mksy.up.gov.in. State-specific to Uttar Pradesh."
+    official_apply_url: "https://mksy.up.gov.in/"
+    official_source_url: "https://mksy.up.gov.in/"
+    deadline: null
+    deadline_verified: false
+    eligibility_text: "Permanent Uttar Pradesh families with up to 2 girl children meeting state income limits."
+    required_documents: ["aadhaar", "ration_or_residence", "income_certificate", "bank_passbook"]
+    application_steps:
+      - "Register under Citizen Services on mksy.up.gov.in and apply for the applicable stage."
+    eligibility_rules:
+      - field: "state"
+        operator: "eq"
+        value: "Uttar Pradesh"
+        label: "Must reside in Uttar Pradesh"
