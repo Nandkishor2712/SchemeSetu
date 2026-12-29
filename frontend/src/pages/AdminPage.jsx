@@ -44,6 +44,7 @@ export default function AdminPage() {
   const [err, setErr] = useState('');
 
   const loadAll = async () => {
+    setErr('');
     try {
       const [d, s, f, a] = await Promise.all([
         api.adminDashboard(),
