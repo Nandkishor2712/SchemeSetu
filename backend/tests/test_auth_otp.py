@@ -67,35 +67,34 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         self.assertEqual(reg.status_code, 200)
         body = reg.json()
         self.assertTrue(body["requires_verification"])
-        self.assertEqual(body["contacts"], ["9988776655"])
+        self.assertEqual(body["contacts"], ["kiran@example.com"])
         self.assertNotIn("access_token", body)
 
-        # OTP sent ONLY to phone, NOT email
-        self.assertNotIn(("kiran@example.com", "email", "register"), captured)
-        phone_code = captured[("9988776655", "phone", "register")]
-        self.assertNotIn(phone_code, str(body))
+        # OTP sent to email (preferred when both email & phone are provided)
+        email_code = captured[("kiran@example.com", "email", "register")]
+        self.assertNotIn(email_code, str(body))
 
         # Check DB never stores plaintext OTP
         db = SessionLocal()
         try:
-            rows = db.query(OTPVerification).filter(OTPVerification.contact == "9988776655").all()
+            rows = db.query(OTPVerification).filter(OTPVerification.contact == "kiran@example.com").all()
             self.assertTrue(len(rows) >= 1)
-            self.assertNotEqual(rows[0].code_hash, phone_code)
-            self.assertNotIn(phone_code, rows[0].code_hash)
+            self.assertNotEqual(rows[0].code_hash, email_code)
+            self.assertNotIn(email_code, rows[0].code_hash)
         finally:
             db.close()
 
         # Login before verification must fail with 403
-        pre_login = self.client.post("/api/auth/login", json={"identifier": "9988776655", "password": "password123"})
+        pre_login = self.client.post("/api/auth/login", json={"identifier": "kiran@example.com", "password": "password123"})
         self.assertEqual(pre_login.status_code, 403)
 
-        # Verify phone -> activates account and allows phone login
-        ver = self.client.post("/api/auth/verify-registration", json={"identifier": "9988776655", "code": phone_code})
+        # Verify email -> activates account and allows email login
+        ver = self.client.post("/api/auth/verify-registration", json={"identifier": "kiran@example.com", "code": email_code})
         self.assertEqual(ver.status_code, 200)
         self.assertIn("access_token", ver.json())
 
         # Reuse of already-used OTP must fail
-        reuse = self.client.post("/api/auth/verify-registration", json={"identifier": "9988776655", "code": phone_code})
+        reuse = self.client.post("/api/auth/verify-registration", json={"identifier": "kiran@example.com", "code": email_code})
         self.assertEqual(reuse.status_code, 401)
 
     def test_resend_cooldown_invalidation_expiry_and_admin_role_audit(self):
@@ -108,9 +107,9 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         )
         first_code = captured[("9876511111", "register")]
 
-        # Email OTP request rejected (phone-only OTP)
-        email_otp = self.client.post("/api/auth/request-otp", json={"identifier": "csc@example.com", "purpose": "login"})
-        self.assertEqual(email_otp.status_code, 400)
+        # Unknown contact returns non-revealing 200
+        unknown_otp = self.client.post("/api/auth/request-otp", json={"identifier": "unknown_user@example.com", "purpose": "login"})
+        self.assertEqual(unknown_otp.status_code, 200)
 
         # Immediate resend hits 429 cooldown
         too_soon = self.client.post("/api/auth/request-otp", json={"identifier": "9876511111", "purpose": "register"})
@@ -174,9 +173,9 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
     def test_invalid_phone_and_sms_provider_missing_and_twilio_mock_and_max_attempts(self):
         set_otp_delivery_hook(None)
 
-        # Missing or invalid phone rejected before account creation
-        no_phone = self.client.post("/api/auth/register", json={"name": "No Phone", "email": "a@b.com", "password": "password123"})
-        self.assertEqual(no_phone.status_code, 400)
+        # Missing both email and phone rejected before account creation
+        no_contact = self.client.post("/api/auth/register", json={"name": "No Contact", "password": "password123"})
+        self.assertEqual(no_contact.status_code, 400)
 
         bad_phone = self.client.post("/api/auth/register", json={"name": "Bad Phone", "phone": "123", "password": "password123"})
         self.assertEqual(bad_phone.status_code, 400)

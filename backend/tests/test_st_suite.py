@@ -45,10 +45,10 @@ class SchemeSetuFullSuite(unittest.TestCase):
         self.assertEqual(self.client.get("/api/schemes").status_code, 200)
         self.assertEqual(self.client.get("/api/schemes/pm-kisan").status_code, 200)
 
-        # ST-02: Start account creation + verify phone OTP
+        # ST-02: Start account creation + verify OTP (phone-only when email omitted)
         reg = self.client.post(
             "/api/auth/register",
-            json={"name": "Meera Test", "phone": "9876543211", "email": "meera@example.com", "password": "password123", "account_type": "applicant"},
+            json={"name": "Meera Test", "phone": "9876543211", "password": "password123", "account_type": "applicant"},
         )
         self.assertEqual(reg.status_code, 200)
         self.assertTrue(reg.json()["requires_verification"])

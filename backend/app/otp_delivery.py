@@ -100,17 +100,18 @@ def send_sms_otp(phone: str, code: str, purpose: str, expires_minutes: int) -> N
     if not ok:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"SMS verification is not configured ({reason}). Please use email verification instead.",
+            detail=f"SMS verification is not configured ({reason}). Please configure Twilio SMS in environment variables or sign in with an existing account.",
         )
 
     sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
     token = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
     from_num = os.environ.get("TWILIO_FROM_NUMBER", "").strip()
+    to_num = f"+91{phone}" if len(phone) == 10 and phone.isdigit() else phone
 
     url = f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"
     body = urllib.parse.urlencode(
         {
-            "To": phone,
+            "To": to_num,
             "From": from_num,
             "Body": f"Your SchemeSetu {purpose} code is {code}. Valid for {expires_minutes} minutes.",
         }

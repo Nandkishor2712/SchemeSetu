@@ -207,14 +207,14 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
             status_code=403,
             detail="Reviewer and Admin roles cannot be self-assigned. Please register as an applicant, guardian, or CSC operator.",
         )
-    if not payload.phone:
-        raise HTTPException(status_code=400, detail="Please provide a phone number for OTP verification.")
+    if not payload.email and not payload.phone:
+        raise HTTPException(status_code=400, detail="Please provide an email address or phone number.")
     norm_email = validate_email_format(payload.email) if payload.email else None
-    norm_phone = validate_phone_format(payload.phone)
+    norm_phone = validate_phone_format(payload.phone) if payload.phone else None
 
     if norm_email and db.query(User).filter(User.email == norm_email).first():
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
-    if db.query(User).filter(User.phone == norm_phone).first():
+    if norm_phone and db.query(User).filter(User.phone == norm_phone).first():
         raise HTTPException(status_code=409, detail="An account with this phone number already exists.")
 
     user = User(
@@ -233,18 +233,19 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
 
+    # Prefer email OTP when email is provided (works for all users via SMTP); otherwise use phone SMS OTP
+    otp_target = norm_email or norm_phone
     try:
-        expires_in = create_and_send_otp(db, norm_phone, "register", user_id=user.id, bypass_cooldown=True)
+        expires_in = create_and_send_otp(db, otp_target, "register", user_id=user.id, bypass_cooldown=True)
     except Exception:
-        # Roll back unactivated user if initial SMS OTP delivery fails
         db.delete(user)
         db.commit()
         raise
 
     return {
-        "message": "Account created. Please verify the one-time password (OTP) sent to your phone number.",
+        "message": f"Account created. Please verify the one-time password (OTP) sent to {otp_target}.",
         "requires_verification": True,
-        "contacts": [norm_phone],
+        "contacts": [otp_target],
         "expires_in_seconds": expires_in,
         "cooldown_seconds": OTP_COOLDOWN_SECONDS,
     }
@@ -325,10 +326,10 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
 
 @app.post("/api/auth/request-otp")
 def request_otp(payload: OTPRequest, db: Session = Depends(get_db)):
-    norm_ident, channel = normalize_contact(payload.identifier)
-    if channel != "phone":
-        raise HTTPException(status_code=400, detail="OTP verification is supported on phone numbers only.")
-    user = db.query(User).filter(User.phone == norm_ident).first()
+    norm_ident, _ = normalize_contact(payload.identifier)
+    user = db.query(User).filter(
+        or_(User.email == norm_ident, User.phone == norm_ident)
+    ).first()
     purpose = payload.purpose if payload.purpose in ("login", "register", "reset") else "login"
     if not user:
         # Non-revealing response
