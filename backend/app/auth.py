@@ -22,7 +22,7 @@ PHONE_REGEX = re.compile(r"^(\+?[1-9]\d{7,14}|[6-9]\d{9})$")
 
 SECRET_KEY = os.environ.get("SCHEMESETU_SECRET_KEY", "schemesetu-dev-secret-change-in-prod")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_HOURS = 24
+ACCESS_TOKEN_EXPIRE_HOURS = 168  # 7 days
 OTP_EXPIRE_MINUTES = 10
 OTP_COOLDOWN_SECONDS = int(os.environ.get("SCHEMESETU_OTP_COOLDOWN_SEC", "30"))
 OTP_MAX_ATTEMPTS = 5

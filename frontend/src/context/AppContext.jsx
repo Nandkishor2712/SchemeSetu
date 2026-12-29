@@ -105,9 +105,11 @@ export function AppProvider({ children }) {
           setProfileAnswers((prev) => ({ ...res.user.profile_data, ...prev }));
         }
       })
-      .catch(() => {
-        setToken('');
-        setUser(null);
+      .catch((err) => {
+        if (err?.status === 401) {
+          setToken('');
+          setUser(null);
+        }
       })
       .finally(() => setAuthLoading(false));
   }, []);
