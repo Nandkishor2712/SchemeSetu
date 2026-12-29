@@ -21,12 +21,24 @@ def is_production() -> bool:
     return os.environ.get("SCHEMESETU_ENV", "development").strip().lower() == "production"
 
 
+def email_provider_configured() -> Tuple[bool, str]:
+    """Check whether an HTTPS email API (Brevo/Resend) or SMTP is configured."""
+    if os.environ.get("BREVO_API_KEY", "").strip():
+        sender = (os.environ.get("SMTP_FROM") or os.environ.get("EMAIL_FROM") or os.environ.get("SMTP_USERNAME") or "").strip()
+        if not sender:
+            return False, "SMTP_FROM (or EMAIL_FROM) is required with BREVO_API_KEY."
+        return True, ""
+    if os.environ.get("RESEND_API_KEY", "").strip():
+        return True, ""
+    return smtp_is_configured()
+
+
 def smtp_is_configured() -> Tuple[bool, str]:
     """Check whether required SMTP environment variables are present."""
     host = os.environ.get("SMTP_HOST", "").strip()
     sender = (os.environ.get("SMTP_FROM") or os.environ.get("SMTP_USERNAME") or "").strip()
     if not host:
-        return False, "SMTP_HOST is not configured."
+        return False, "SMTP_HOST (or BREVO_API_KEY) is not configured."
     if not sender:
         return False, "SMTP_FROM or SMTP_USERNAME is not configured."
     return True, ""
@@ -45,14 +57,81 @@ def sms_is_configured() -> Tuple[bool, str]:
     return True, ""
 
 
+def _send_via_brevo(recipient: str, code: str, purpose: str, expires_minutes: int) -> None:
+    api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    sender = (os.environ.get("SMTP_FROM") or os.environ.get("EMAIL_FROM") or os.environ.get("SMTP_USERNAME") or "").strip()
+    payload = {
+        "sender": {"name": "SchemeSetu", "email": sender},
+        "to": [{"email": recipient}],
+        "subject": "SchemeSetu Verification Code",
+        "textContent": (
+            f"Your SchemeSetu verification code for {purpose} is: {code}\n\n"
+            f"This code expires in {expires_minutes} minutes. Do not share it with anyone."
+        ),
+    }
+    req = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            if resp.status >= 400:
+                raise ValueError(f"Brevo HTTP {resp.status}")
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError) as exc:
+        logger.error("Brevo HTTPS OTP delivery failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not send verification email right now. Please check your email address or try again later.",
+        )
+
+
+def _send_via_resend(recipient: str, code: str, purpose: str, expires_minutes: int) -> None:
+    api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    sender = (os.environ.get("SMTP_FROM") or os.environ.get("EMAIL_FROM") or "onboarding@resend.dev").strip()
+    payload = {
+        "from": sender,
+        "to": [recipient],
+        "subject": "SchemeSetu Verification Code",
+        "text": (
+            f"Your SchemeSetu verification code for {purpose} is: {code}\n\n"
+            f"This code expires in {expires_minutes} minutes. Do not share it with anyone."
+        ),
+    }
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            if resp.status >= 400:
+                raise ValueError(f"Resend HTTP {resp.status}")
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError) as exc:
+        logger.error("Resend HTTPS OTP delivery failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not send verification email right now. Please check your email address or try again later.",
+        )
+
+
 def send_email_otp(recipient: str, code: str, purpose: str, expires_minutes: int) -> None:
-    """Send a one-time code via SMTP. Never logs credentials or the OTP."""
-    ok, reason = smtp_is_configured()
+    """Send a one-time code via HTTPS Email API (Brevo/Resend) or SMTP. Never logs credentials or OTP."""
+    ok, reason = email_provider_configured()
     if not ok:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=f"Email verification service is unavailable ({reason})",
         )
+
+    if os.environ.get("BREVO_API_KEY", "").strip():
+        _send_via_brevo(recipient, code, purpose, expires_minutes)
+        return
+    if os.environ.get("RESEND_API_KEY", "").strip():
+        _send_via_resend(recipient, code, purpose, expires_minutes)
+        return
 
     host = os.environ.get("SMTP_HOST", "").strip()
     port = int(os.environ.get("SMTP_PORT", "587"))

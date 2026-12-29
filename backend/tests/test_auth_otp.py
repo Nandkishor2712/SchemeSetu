@@ -234,6 +234,41 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
             )
             self.assertEqual(locked.status_code, 401)
 
+    def test_brevo_https_email_otp_delivery(self):
+        set_otp_delivery_hook(None)
+        sent_payloads = []
+
+        def fake_urlopen(req, timeout=12):
+            sent_payloads.append(req.data.decode("utf-8"))
+            resp = MagicMock()
+            resp.status = 201
+            resp.__enter__.return_value = resp
+            return resp
+
+        with patch.dict(
+            os.environ,
+            {
+                "BREVO_API_KEY": "xkeysib-test",
+                "SMTP_FROM": "sender@example.com",
+            },
+        ), patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            reg = self.client.post(
+                "/api/auth/register",
+                json={"name": "Brevo User", "email": "brevo_user@example.com", "password": "password123"},
+            )
+            self.assertEqual(reg.status_code, 200)
+            self.assertEqual(len(sent_payloads), 1)
+            import json, re
+            body_json = json.loads(sent_payloads[0])
+            m = re.search(r"\b(\d{6})\b", body_json["textContent"])
+            self.assertIsNotNone(m)
+            ver = self.client.post(
+                "/api/auth/verify-registration",
+                json={"identifier": "brevo_user@example.com", "code": m.group(1)},
+            )
+            self.assertEqual(ver.status_code, 200)
+            self.assertIn("access_token", ver.json())
+
 
 if __name__ == "__main__":
     unittest.main()
