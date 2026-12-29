@@ -64,7 +64,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertNotIn("nmms-scholarship", public_ids)
         self.assertNotIn("post-matric-sc", public_ids)
 
-        adm = self.client.post("/api/auth/login", json={"identifier": "admin@schemesetu.in", "password": "admin123"})
+        adm = self.client.post("/api/auth/login", json={"identifier": "dhanajishrimangale1295@gmail.com", "password": "Admin@123"})
         headers = {"Authorization": f"Bearer {adm.json()['access_token']}"}
         admin_ids = {s["id"] for s in self.client.get("/api/admin/schemes", headers=headers).json()["schemes"]}
         self.assertIn("nmms-scholarship", admin_ids)
