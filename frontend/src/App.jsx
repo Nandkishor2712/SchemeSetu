@@ -31,10 +31,12 @@ function AppShell() {
   const [initError, setInitError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [dataReady, setDataReady] = useState(false);
+  const [startedAt, setStartedAt] = useState(() => Date.now());
 
   useEffect(() => {
     if (hasBooted) return;
     let active = true;
+    setStartedAt(Date.now());
     setInitError('');
     setDataReady(false);
     setCompletedSteps(1);
@@ -48,14 +50,14 @@ function AppShell() {
 
     (async () => {
       try {
-        await withTimeout(api.health(), 6000, 'Could not reach SchemeSetu server. Please retry.');
+        await withTimeout(api.health(), 8000, 'Could not reach SchemeSetu server. Please retry.');
         if (!active) return;
         setCompletedSteps(2);
         setStatusText('Loading scheme catalogue...');
 
         await withTimeout(
           api.listSchemes({ popular: true, lang }),
-          6000,
+          8000,
           'Could not load scheme catalogue. Please retry.'
         );
         if (!active) return;
@@ -84,17 +86,22 @@ function AppShell() {
     setStatusText('Ready');
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const holdMs = reducedMotion ? 120 : 280;
-    const fadeMs = reducedMotion ? 0 : 320;
+    const minTotalMs = reducedMotion ? 500 : 5000;
+    const elapsed = Date.now() - startedAt;
+    const holdMs = Math.max(250, minTotalMs - elapsed);
+    const fadeMs = reducedMotion ? 0 : 350;
 
+    let t2;
     const t1 = setTimeout(() => {
       setLeaving(true);
-      const t2 = setTimeout(() => setHasBooted(true), fadeMs);
-      return () => clearTimeout(t2);
+      t2 = setTimeout(() => setHasBooted(true), fadeMs);
     }, holdMs);
 
-    return () => clearTimeout(t1);
-  }, [hasBooted, initError, dataReady, authLoading]);
+    return () => {
+      clearTimeout(t1);
+      if (t2) clearTimeout(t2);
+    };
+  }, [hasBooted, initError, dataReady, authLoading, startedAt]);
 
   return (
     <BrowserRouter>
