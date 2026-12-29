@@ -1,26 +1,26 @@
 import React, { useState } from 'react';
-import { ExternalLink, Linkedin } from 'lucide-react';
+import { Linkedin } from 'lucide-react';
+import nandkishorImg from '../assets/team/nandkishor.jpg';
+import surajImg from '../assets/team/suraj.jpg';
+import dhanajiImg from '../assets/team/dhanaji.jpg';
 
 const TEAM_MEMBERS = [
   {
     name: 'Nandkishor Firange',
     initials: 'NF',
-    role: 'Developer',
-    image: '/team/nandkishor.jpg',
+    image: nandkishorImg,
     linkedin: 'https://www.linkedin.com/in/nandkishor-firange-438161287',
   },
   {
     name: 'Suraj Shinde',
     initials: 'SS',
-    role: 'Developer',
-    image: '/team/suraj.jpg',
+    image: surajImg,
     linkedin: 'https://www.linkedin.com/in/suraj-shinde-73162a336',
   },
   {
     name: 'Dhanaji Shrimangale',
     initials: 'DS',
-    role: 'Developer',
-    image: '/team/dhanaji.jpg',
+    image: dhanajiImg,
     linkedin: 'https://www.linkedin.com/in/dhanaji-shrimangale-068385388',
   },
 ];
@@ -48,7 +48,7 @@ export default function Footer() {
   return (
     <footer className="site-footer no-print">
       <div className="site-footer-inner">
-        <div className="site-footer-eyebrow">Developed by</div>
+        <span className="site-footer-eyebrow">Developed by</span>
         <div className="footer-team-grid">
           {TEAM_MEMBERS.map((member) => (
             <a
@@ -61,22 +61,15 @@ export default function Footer() {
             >
               <div className="footer-avatar-wrap">
                 <TeamAvatar src={member.image} initials={member.initials} name={member.name} />
-                <span className="footer-linkedin-badge" aria-hidden="true">
-                  <Linkedin size={11} />
-                </span>
               </div>
-              <div className="footer-dev-info">
-                <div className="footer-dev-name">
-                  {member.name} <ExternalLink size={12} style={{ opacity: 0.7 }} />
-                </div>
-                <div className="footer-dev-role">{member.role} · LinkedIn</div>
-              </div>
+              <span className="footer-dev-name">{member.name}</span>
+              <span className="footer-linkedin-badge" aria-hidden="true">
+                <Linkedin size={11} />
+              </span>
             </a>
           ))}
         </div>
-        <div className="site-footer-bottom">
-          SchemeSetu · Plain-Language Scheme Discovery &amp; Readiness · Guidance Only
-        </div>
+        <span className="site-footer-bottom">SchemeSetu · Guidance Only</span>
       </div>
     </footer>
   );

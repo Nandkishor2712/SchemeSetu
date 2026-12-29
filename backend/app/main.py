@@ -1190,6 +1190,9 @@ _FRONTEND_DIST = os.path.abspath(
 _ASSETS_DIR = os.path.join(_FRONTEND_DIST, "assets")
 if os.path.isdir(_ASSETS_DIR):
     app.mount("/assets", StaticFiles(directory=_ASSETS_DIR), name="assets")
+_TEAM_DIR = os.path.join(_FRONTEND_DIST, "team")
+if os.path.isdir(_TEAM_DIR):
+    app.mount("/team", StaticFiles(directory=_TEAM_DIR), name="team")
 
 
 @app.get("/{full_path:path}")
