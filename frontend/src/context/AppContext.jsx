@@ -154,7 +154,7 @@ export function AppProvider({ children }) {
         setPreviewAsUser,
       }}
     >
-      <div className={`${highContrast ? 'high-contrast' : ''} ${largeText ? 'large-text' : ''} ${lowBandwidth ? 'low-bandwidth' : ''}`}>
+      <div className={`app-shell ${highContrast ? 'high-contrast' : ''} ${largeText ? 'large-text' : ''} ${lowBandwidth ? 'low-bandwidth' : ''}`}>
         {children}
       </div>
     </AppContext.Provider>

@@ -18,6 +18,7 @@ export default function ProfilePage() {
     activeProfileId,
     switchFamilyProfile,
     addFamilyProfile,
+    previewAsUser,
   } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
@@ -582,7 +583,7 @@ export default function ProfilePage() {
                     Remove photo
                   </button>
                 )}
-                {(user.role === 'admin' || user.role === 'reviewer') && (
+                {(user.role === 'admin' || user.role === 'reviewer') && !previewAsUser && (
                   <Link to="/admin" className="btn btn-primary btn-sm">
                     <ShieldCheck size={16} /> Admin Console
                   </Link>
