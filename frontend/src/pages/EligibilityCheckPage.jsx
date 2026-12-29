@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Briefcase,
@@ -52,12 +52,15 @@ export default function EligibilityCheckPage() {
   const [evaluating, setEvaluating] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [expandedWhy, setExpandedWhy] = useState({});
+  const evalSeqRef = useRef(0);
   const navigate = useNavigate();
 
   const runEvaluate = async (answers, skipped, silent = false) => {
+    const seq = ++evalSeqRef.current;
     if (!silent) setEvaluating(true);
     try {
       const res = await api.evaluateProfile(answers, skipped, lang);
+      if (seq !== evalSeqRef.current) return;
       const nextQuestions = res.applicable_questions || [];
       const cleanProfile = res.pruned_profile || answers;
       const cleanSkipped = res.pruned_skipped || skipped;
@@ -75,12 +78,15 @@ export default function EligibilityCheckPage() {
       }
       setLoadError('');
     } catch (err) {
+      if (seq !== evalSeqRef.current) return;
       if (silent) {
         setLoadError(err.message || 'Unable to load eligibility rules. Please check that the backend is running.');
       }
     } finally {
-      setLoading(false);
-      setEvaluating(false);
+      if (seq === evalSeqRef.current) {
+        setLoading(false);
+        setEvaluating(false);
+      }
     }
   };
 
@@ -101,12 +107,16 @@ export default function EligibilityCheckPage() {
       nextAnswers[field] = rawValue;
     }
 
+    setProfileAnswers(nextAnswers);
+    setSkippedFields(nextSkipped);
     runEvaluate(nextAnswers, nextSkipped, false);
   };
 
   const handleReset = () => {
     setExpandedWhy({});
     setHasCompletedCheck(false);
+    setProfileAnswers({});
+    setSkippedFields([]);
     runEvaluate({}, [], false);
   };
 
@@ -284,7 +294,7 @@ export default function EligibilityCheckPage() {
             <button type="button" className="elig-btn-reset" onClick={handleReset}>
               <RotateCcw size={15} /> Reset
             </button>
-            <button type="submit" className="elig-btn-submit" disabled={evaluating}>
+            <button type="submit" className="elig-btn-submit">
               Find Eligible Schemes
             </button>
           </div>
