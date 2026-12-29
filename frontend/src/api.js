@@ -25,6 +25,9 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  // Health
+  health: () => request('/api/health'),
+
   // Public
   listSchemes: (params = {}) => {
     const qs = new URLSearchParams();

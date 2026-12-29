@@ -39,6 +39,88 @@
 .low-bandwidth * {
   transition: none !important;
   box-shadow: none !important;
+  animation: none !important;
+}
+
+/* Splash Screen */
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0f172a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+.splash-overlay.splash-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-card {
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.splash-bridge-left {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: bridgeDraw 0.75s ease-out forwards;
+}
+
+.splash-bridge-right {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: bridgeDraw 0.75s ease-out 0.1s forwards;
+}
+
+.splash-bridge-deck {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: bridgeDraw 0.65s ease-out 0.25s forwards;
+}
+
+@keyframes bridgeDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.splash-progress-track {
+  width: 180px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.splash-progress-fill {
+  height: 100%;
+  background: #2dd4bf;
+  transition: width 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-overlay {
+    transition: none;
+  }
+  .splash-bridge-left,
+  .splash-bridge-right,
+  .splash-bridge-deck {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
 }
 
 * {
