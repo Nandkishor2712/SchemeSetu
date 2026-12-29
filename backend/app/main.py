@@ -212,34 +212,52 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     norm_email = validate_email_format(payload.email) if payload.email else None
     norm_phone = validate_phone_format(payload.phone) if payload.phone else None
 
-    if norm_email and db.query(User).filter(User.email == norm_email).first():
-        raise HTTPException(status_code=409, detail="An account with this email already exists.")
-    if norm_phone and db.query(User).filter(User.phone == norm_phone).first():
-        raise HTTPException(status_code=409, detail="An account with this phone number already exists.")
+    existing_email = db.query(User).filter(User.email == norm_email).first() if norm_email else None
+    existing_phone = db.query(User).filter(User.phone == norm_phone).first() if norm_phone else None
 
-    user = User(
-        name=payload.name.strip(),
-        email=norm_email,
-        phone=norm_phone,
-        password_hash=hash_password(payload.password),
-        role=payload.account_type,
-        is_active=False,
-        email_verified=False,
-        phone_verified=False,
-        preferred_language=payload.preferred_language,
-        profile_data={},
-    )
-    db.add(user)
+    if existing_email and existing_email.is_active:
+        raise HTTPException(status_code=409, detail="An account with this email already exists. Please sign in.")
+    if existing_phone and existing_phone.is_active:
+        raise HTTPException(status_code=409, detail="An account with this phone number already exists. Please sign in.")
+
+    # If an unactivated account exists for this contact, reuse it so the user can complete OTP verification
+    user = existing_email or existing_phone
+    created_new = user is None
+    if created_new:
+        user = User(
+            name=payload.name.strip(),
+            email=norm_email,
+            phone=norm_phone,
+            password_hash=hash_password(payload.password),
+            role=payload.account_type,
+            is_active=False,
+            email_verified=False,
+            phone_verified=False,
+            preferred_language=payload.preferred_language,
+            profile_data={},
+        )
+        db.add(user)
+    else:
+        user.name = payload.name.strip()
+        user.password_hash = hash_password(payload.password)
+        user.role = payload.account_type
+        if norm_email:
+            user.email = norm_email
+        if norm_phone:
+            user.phone = norm_phone
     db.commit()
     db.refresh(user)
 
-    # Prefer email OTP when email is provided (works for all users via SMTP); otherwise use phone SMS OTP
+    # Prefer email OTP when email is provided (works for all users via SMTP/HTTPS); otherwise use phone SMS OTP
     otp_target = norm_email or norm_phone
     try:
-        expires_in = create_and_send_otp(db, otp_target, "register", user_id=user.id, bypass_cooldown=True)
+        expires_in = create_and_send_otp(
+            db, otp_target, "register", user_id=user.id, bypass_cooldown=created_new
+        )
     except Exception:
-        db.delete(user)
-        db.commit()
+        if created_new:
+            db.delete(user)
+            db.commit()
         raise
 
     return {

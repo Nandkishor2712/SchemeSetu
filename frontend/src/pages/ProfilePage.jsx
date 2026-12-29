@@ -222,7 +222,25 @@ export default function ProfilePage() {
             <button type="button" className={`btn btn-sm ${authMode === 'reset' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setAuthMode('reset')}>Reset Password</button>
           </div>
 
-          {authErr && <div className="banner banner-error">{authErr}</div>}
+          {authErr && (
+            <div className="banner banner-error" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <span>{authErr}</span>
+              {authMode === 'login' && authErr.toLowerCase().includes('not activated') && identifier.trim() && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setVerifyTarget(identifier.trim());
+                    setAuthErr('');
+                    setAuthMode('verify_reg');
+                    handleRequestOtp('register', identifier.trim());
+                  }}
+                >
+                  Verify OTP Now
+                </button>
+              )}
+            </div>
+          )}
           {authMsg && <div className="banner banner-success">{authMsg}</div>}
 
           <form onSubmit={handleAuthSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
