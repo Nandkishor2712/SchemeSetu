@@ -82,35 +82,39 @@ def seed_database(db: Session) -> None:
                 email_verified=True,
                 preferred_language="en",
             ),
-            User(
-                email="dhanajishrimangale1295@gmail.com",
-                name="Dhanaji Shrimangale",
-                password_hash=hash_password("Admin@123"),
-                role="admin",
-                is_active=True,
-                email_verified=True,
-                preferred_language="en",
-            ),
-            User(
-                email="nandufirange@gmail.com",
-                name="Nandkishor Firange",
-                password_hash=hash_password("Admin@123"),
-                role="admin",
-                is_active=True,
-                email_verified=True,
-                preferred_language="en",
-            ),
-            User(
-                email="sbshinde1601@gmail.com",
-                name="Suraj Shinde",
-                password_hash=hash_password("Admin@123"),
-                role="admin",
-                is_active=True,
-                email_verified=True,
-                preferred_language="en",
-            ),
         ]
         db.add_all(demo_users)
+        db.commit()
+
+    primary_admins = [
+        ("dhanajishrimangale1295@gmail.com", "Dhanaji Shrimangale", "Admin@123"),
+        ("nandufirange@gmail.com", "Nandkishor Firange", "Admin@123"),
+        ("sbshinde1601@gmail.com", "Suraj Shinde", "Admin@123"),
+    ]
+    admin_changed = False
+    for admin_email, admin_name, admin_pw in primary_admins:
+        existing_admin = db.query(User).filter(User.email == admin_email).first()
+        if not existing_admin:
+            db.add(
+                User(
+                    email=admin_email,
+                    name=admin_name,
+                    password_hash=hash_password(admin_pw),
+                    role="admin",
+                    is_active=True,
+                    email_verified=True,
+                    preferred_language="en",
+                )
+            )
+            admin_changed = True
+        else:
+            existing_admin.name = admin_name
+            existing_admin.role = "admin"
+            existing_admin.is_active = True
+            existing_admin.email_verified = True
+            existing_admin.password_hash = hash_password(admin_pw)
+            admin_changed = True
+    if admin_changed:
         db.commit()
 
     if db.query(FeedbackReport).count() == 0:
