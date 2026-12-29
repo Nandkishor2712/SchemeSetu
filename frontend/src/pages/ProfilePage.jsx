@@ -94,7 +94,7 @@ export default function ProfilePage() {
       if (!regEmail.trim() && !regPhone.trim()) nextFieldErrors.contact = 'Please enter an email address or phone number.';
       if (password.length < 6) nextFieldErrors.password = 'Password must be at least 6 characters.';
     } else if (authMode === 'login') {
-      if (!identifier.trim()) nextFieldErrors.identifier = 'Please enter your email or phone number.';
+      if (!identifier.trim()) nextFieldErrors.identifier = 'Please enter your email, phone number, or admin name.';
       if (!password) nextFieldErrors.password = 'Please enter your password.';
     } else if (authMode === 'verify_reg' || authMode === 'otp' || authMode === 'reset') {
       if (!otpCode.trim()) nextFieldErrors.otpCode = 'Please enter the 6-digit verification code.';
@@ -269,7 +269,7 @@ export default function ProfilePage() {
           </div>
 
           <div style={{ marginBottom: 12, fontSize: '0.92rem', color: 'var(--text-muted)' }}>
-            {authMode === 'login' && 'Sign in with your verified email or phone number and password.'}
+            {authMode === 'login' && 'Sign in with your verified email, phone number, or admin name and password.'}
             {authMode === 'register' && 'Create a new account. We will send a 6-digit verification code to your email address (check Spam/Promotions if it does not arrive within 1 minute, or use Resend Code after 30s).'}
             {authMode === 'otp' && 'Sign in without a password using a 6-digit one-time code sent to your verified email or phone.'}
             {authMode === 'reset' && 'Forgot your password? Request a 6-digit code to set a new password.'}
@@ -370,14 +370,14 @@ export default function ProfilePage() {
 
             {authMode !== 'register' && authMode !== 'verify_reg' && (
               <div>
-                <label className="field-label" htmlFor="auth-ident">Email or Phone Number</label>
+                <label className="field-label" htmlFor="auth-ident">Email, Phone Number, or Admin Name</label>
                 <input
                   id="auth-ident"
                   className="input"
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="e.g. citizen@schemesetu.in or 9876543210"
+                  placeholder="e.g. citizen@schemesetu.in, 9876543210, or Admin Name"
                 />
               </div>
             )}
@@ -429,8 +429,7 @@ export default function ProfilePage() {
           <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border)', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
             <strong>Demo accounts for evaluation:</strong><br />
             Citizen: <code>citizen@schemesetu.in</code> / <code>citizen123</code><br />
-            Reviewer: <code>reviewer@schemesetu.in</code> / <code>reviewer123</code><br />
-            Admin: <code>admin@schemesetu.in</code> / <code>admin123</code>
+            Reviewer: <code>reviewer@schemesetu.in</code> / <code>reviewer123</code>
           </div>
         </div>
       ) : (

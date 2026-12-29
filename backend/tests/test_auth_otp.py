@@ -158,7 +158,7 @@ class AuthAndOTPAcceptanceTests(unittest.TestCase):
         self.assertEqual(exp_attempt.status_code, 401)
 
         # Admin assigns reviewer role and audit log records it
-        adm = self.client.post("/api/auth/login", json={"identifier": "admin@schemesetu.in", "password": "admin123"})
+        adm = self.client.post("/api/auth/login", json={"identifier": "dhanajishrimangale1295@gmail.com", "password": "Admin@123"})
         adm_headers = {"Authorization": f"Bearer {adm.json()['access_token']}"}
         users = self.client.get("/api/admin/users", headers=adm_headers).json()["users"]
         csc_user = next(u for u in users if u["phone"] == "9876511111")
