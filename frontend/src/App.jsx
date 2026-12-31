@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppProvider, useApp } from './context/AppContext';
 import { api } from './api';
 import Navigation from './components/Navigation';
+import CommandPalette from './components/CommandPalette';
 import Footer from './components/Footer';
 import SplashScreen from './components/SplashScreen';
 import HomePage from './pages/HomePage';
@@ -118,6 +119,7 @@ function AppShell() {
         />
       )}
       <Navigation />
+      <CommandPalette />
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />

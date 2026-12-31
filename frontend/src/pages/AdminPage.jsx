@@ -71,8 +71,28 @@ export default function AdminPage() {
   useEffect(() => {
     if (user && (user.role === 'admin' || user.role === 'reviewer')) {
       loadAll();
+      try {
+        const savedDraft = localStorage.getItem('schemesetu_admin_draft');
+        if (savedDraft && !editing) {
+          const parsed = JSON.parse(savedDraft);
+          if (parsed?.editing?.name) {
+            setEditing(parsed.editing);
+            setIsNew(Boolean(parsed.isNew));
+            setTab('schemes');
+            setMsg('Restored your unsaved scheme draft.');
+          }
+        }
+      } catch {}
     }
   }, [user]);
+
+  useEffect(() => {
+    if (editing) {
+      try {
+        localStorage.setItem('schemesetu_admin_draft', JSON.stringify({ editing, isNew }));
+      } catch {}
+    }
+  }, [editing, isNew]);
 
   if (!user || (user.role !== 'admin' && user.role !== 'reviewer')) {
     return (
@@ -117,6 +137,7 @@ export default function AdminPage() {
       }
       setEditing(null);
       setIsNew(false);
+      localStorage.removeItem('schemesetu_admin_draft');
       await loadAll();
     } catch (error) {
       setErr(error.message);
@@ -385,7 +406,7 @@ export default function AdminPage() {
                 <button type="button" className="btn btn-secondary" onClick={() => setPreviewMode(!previewMode)}>
                   {previewMode ? 'Hide Preview' : 'Preview Draft'}
                 </button>
-                <button type="button" className="btn btn-secondary" onClick={() => { setEditing(null); setIsNew(false); setPreviewMode(false); }}>Cancel</button>
+                <button type="button" className="btn btn-secondary" onClick={() => { setEditing(null); setIsNew(false); setPreviewMode(false); localStorage.removeItem('schemesetu_admin_draft'); }}>Cancel</button>
               </div>
 
               {previewMode && (

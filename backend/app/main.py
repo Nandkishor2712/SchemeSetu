@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
@@ -65,6 +65,7 @@ from .schemas import (
     UserStatusUpdateRequest,
 )
 from .chatbot import check_rate_limit, generate_chat_response
+from .security import StampedeSafeCache, is_safe_public_url
 from .seed import seed_database
 
 
@@ -101,6 +102,30 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+_coverage_cache = StampedeSafeCache(ttl_seconds=30.0)
+
+
+@app.middleware("http")
+async def security_headers_and_size_guard(request: Request, call_next):
+    content_length = request.headers.get("content-length")
+    if content_length and content_length.isdigit() and int(content_length) > 2 * 1024 * 1024:
+        return JSONResponse(status_code=413, content={"detail": "Request payload too large."})
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    return response
+
+
+@app.exception_handler(Exception)
+def unhandled_exception_handler(request: Request, exc: Exception):
+    logging.getLogger("schemesetu.errors").error("Unhandled error on %s", request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An unexpected error occurred. Please try again later."},
+    )
 
 
 def _serialize_user(user: User) -> Dict[str, Any]:
@@ -232,7 +257,10 @@ def chat_with_assistant(payload: ChatRequest, request: Request, db: Session = De
 # ---------------------------------------------------------------------------
 
 @app.post("/api/auth/register")
-def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    if not check_rate_limit(f"register:{client_ip}"):
+        raise HTTPException(status_code=429, detail="Too many registration attempts. Please wait a minute and try again.")
     if payload.account_type not in PUBLIC_REGISTRATION_ROLES:
         raise HTTPException(
             status_code=403,
@@ -358,6 +386,9 @@ def change_unverified_contact(payload: ChangeUnverifiedContactRequest, db: Sessi
 
 @app.post("/api/auth/login")
 def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+    client_ip = request.client.host if request.client else "unknown"
+    if not check_rate_limit(f"login:{client_ip}"):
+        raise HTTPException(status_code=429, detail="Too many sign-in attempts. Please wait a minute and try again.")
     raw_ident = payload.identifier.strip()
     norm_ident, channel = normalize_contact(raw_ident)
     user = db.query(User).filter(
@@ -934,6 +965,10 @@ def admin_create_scheme(
     slug = payload.id or re.sub(r"[^a-z0-9]+", "-", payload.name.lower()).strip("-")
     if db.query(Scheme).filter(Scheme.id == slug).first():
         raise HTTPException(status_code=409, detail="A scheme with this ID already exists.")
+    for url_field in (payload.official_apply_url, payload.official_source_url):
+        if url_field and not is_safe_public_url(url_field):
+            raise HTTPException(status_code=400, detail="Official URLs must use public http(s) addresses.")
+    _coverage_cache.invalidate()
 
     # Reviewers cannot directly publish; force in_review unless admin
     status_to_set = payload.review_status
