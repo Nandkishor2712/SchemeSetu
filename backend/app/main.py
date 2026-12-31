@@ -128,6 +128,15 @@ def unhandled_exception_handler(request: Request, exc: Exception):
     )
 
 
+def _utc_iso(dt: Optional[datetime]) -> str:
+    if not dt:
+        return ""
+    s = dt.isoformat()
+    if dt.tzinfo is None and not s.endswith("Z"):
+        s += "Z"
+    return s
+
+
 def _serialize_user(user: User) -> Dict[str, Any]:
     return {
         "id": user.id,
@@ -711,7 +720,7 @@ def get_login_activity(user: User = Depends(get_current_user), db: Session = Dep
                 "contact_masked": r.contact_masked,
                 "ip_address": r.ip_address,
                 "user_agent": r.user_agent,
-                "created_at": r.created_at.isoformat() if r.created_at else "",
+                "created_at": _utc_iso(r.created_at),
             }
             for r in rows
         ]
@@ -948,7 +957,7 @@ def admin_dashboard(actor: User = Depends(require_admin_or_reviewer), db: Sessio
                 "target_type": l.target_type,
                 "target_id": l.target_id,
                 "details": l.details,
-                "created_at": l.created_at.isoformat() if l.created_at else "",
+                "created_at": _utc_iso(l.created_at),
             }
             for l in recent_logs
         ],
@@ -1118,7 +1127,7 @@ def admin_list_feedback(actor: User = Depends(require_admin_or_reviewer), db: Se
                 "reporter_role": u.role if u else "guest",
                 "status": r.status,
                 "admin_note": r.admin_note,
-                "created_at": r.created_at.isoformat() if r.created_at else "",
+                "created_at": _utc_iso(r.created_at),
             }
         )
     return {"reports": serialized}
@@ -1155,7 +1164,7 @@ def admin_audit_logs(actor: User = Depends(require_admin_or_reviewer), db: Sessi
                 "target_type": l.target_type,
                 "target_id": l.target_id,
                 "details": l.details,
-                "created_at": l.created_at.isoformat() if l.created_at else "",
+                "created_at": _utc_iso(l.created_at),
             }
             for l in logs
         ]

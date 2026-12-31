@@ -549,7 +549,11 @@ export default function AdminPage() {
                   <span className="badge badge-neutral">{f.reporter_role || 'guest'}</span>
                   {f.reporter_email && <span>Email/Contact: {f.reporter_email}</span>}
                   {f.reporter_phone && f.reporter_phone !== f.reporter_email && <span>Phone: {f.reporter_phone}</span>}
-                  {f.created_at && <span>Submitted: {new Date(f.created_at).toLocaleString()}</span>}
+                  {f.created_at && (
+                    <span>
+                      Submitted: {new Date(f.created_at.endsWith('Z') || f.created_at.includes('+') ? f.created_at : `${f.created_at}Z`).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                    </span>
+                  )}
                 </div>
               </div>
             ))
