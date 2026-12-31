@@ -283,6 +283,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     padding: 4px 6px;
     font-size: 0.78rem;
     min-height: 32px;
+    max-width: 94px;
   }
 }
 

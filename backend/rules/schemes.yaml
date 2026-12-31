@@ -1901,7 +1901,7 @@ schemes:
     government_level: "State"
     department: "Women and Child Development Department, Government of Madhya Pradesh"
     summary: "Monthly direct financial assistance for eligible women residents of Madhya Pradesh."
-    benefit_summary: "Monthly DBT financial assistance (confirm current ₹1,250+ rate on cmladlibahna.mp.gov.in)"
+    benefit_summary: "Monthly DBT financial assistance (Unverified current rate — confirm on cmladlibahna.mp.gov.in)"
     benefit_type: "Cash Transfer"
     category: "Social Welfare"
     audiences: ["family", "widow"]
@@ -2023,7 +2023,7 @@ schemes:
     government_level: "State"
     department: "Social Welfare Department, Government of Uttar Pradesh"
     summary: "Monthly state old-age pension for senior citizens aged 60+ in Uttar Pradesh."
-    benefit_summary: "Monthly state pension via DBT (confirm current rate on sspy-up.gov.in)"
+    benefit_summary: "Monthly state pension via DBT (Unverified current rate — confirm on sspy-up.gov.in)"
     benefit_type: "Pension"
     category: "Social Welfare"
     audiences: ["senior_citizen"]
@@ -2058,7 +2058,7 @@ schemes:
     government_level: "State"
     department: "Women Welfare Department, Government of Uttar Pradesh"
     summary: "Six-stage conditional financial assistance from birth to graduation for girl children in Uttar Pradesh."
-    benefit_summary: "6-stage DBT financial assistance (confirm current total grant on mksy.up.gov.in)"
+    benefit_summary: "6-stage DBT financial assistance (Unverified current total grant — confirm on mksy.up.gov.in)"
     benefit_type: "Cash Transfer"
     category: "Education"
     audiences: ["family", "student"]

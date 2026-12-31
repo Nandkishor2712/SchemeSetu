@@ -488,12 +488,6 @@ export default function ProfilePage() {
               <Link to="/schemes" className="btn btn-secondary">{t('continueAsGuest')}</Link>
             </div>
           </form>
-
-          <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border)', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-            <strong>Demo accounts for evaluation:</strong><br />
-            Citizen: <code>citizen@schemesetu.in</code> / <code>citizen123</code><br />
-            Reviewer: <code>reviewer@schemesetu.in</code> / <code>reviewer123</code>
-          </div>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

@@ -41,6 +41,8 @@ export default function AdminPage() {
   const [pendingRoles, setPendingRoles] = useState({});
   const [userSearch, setUserSearch] = useState('');
   const [editing, setEditing] = useState(null);
+  const [savingScheme, setSavingScheme] = useState(false);
+  const [schemeFieldErrors, setSchemeFieldErrors] = useState({});
   const [previewMode, setPreviewMode] = useState(false);
   const [isNew, setIsNew] = useState(false);
   const [msg, setMsg] = useState('');
@@ -125,8 +127,20 @@ export default function AdminPage() {
 
   const handleSaveScheme = async (e) => {
     e.preventDefault();
+    if (savingScheme) return;
     setErr('');
     setMsg('');
+    const nextErrors = {};
+    if (!editing.name?.trim()) nextErrors.name = 'Scheme name is required.';
+    if (!editing.category?.trim()) nextErrors.category = 'Category is required.';
+    if (!editing.benefit_summary?.trim()) nextErrors.benefit_summary = 'Benefit summary is required.';
+    if (Object.keys(nextErrors).length > 0) {
+      setSchemeFieldErrors(nextErrors);
+      setErr('Please fix the highlighted scheme fields before saving.');
+      return;
+    }
+    setSchemeFieldErrors({});
+    setSavingScheme(true);
     try {
       if (isNew) {
         await api.adminCreateScheme(editing);
@@ -140,7 +154,9 @@ export default function AdminPage() {
       localStorage.removeItem('schemesetu_admin_draft');
       await loadAll();
     } catch (error) {
-      setErr(error.message);
+      setErr(error.message || 'Could not save scheme.');
+    } finally {
+      setSavingScheme(false);
     }
   };
 
@@ -155,7 +171,8 @@ export default function AdminPage() {
     }
   };
 
-  const handleArchive = async (id) => {
+  const handleArchive = async (id, name) => {
+    if (!window.confirm(`Archive scheme "${name || id}"? It will be hidden from public search.`)) return;
     setErr('');
     try {
       await api.adminArchiveScheme(id);
@@ -210,7 +227,7 @@ export default function AdminPage() {
         <button type="button" className={`btn btn-sm ${tab === 'dashboard' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('dashboard')}>Dashboard</button>
         <button type="button" className={`btn btn-sm ${tab === 'schemes' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('schemes')}>Scheme Manager ({schemes.length})</button>
         <button type="button" className={`btn btn-sm ${tab === 'feedback' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('feedback')}>
-          <MessageSquare size={15} /> User Feedback ({feedback.filter((f) => f.status === 'open').length})
+          <MessageSquare size={15} /> Open Feedback ({feedback.filter((f) => f.status === 'open').length}) · Resolved ({feedback.filter((f) => f.status !== 'open').length})
         </button>
         <button type="button" className={`btn btn-sm ${tab === 'audit' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab('audit')}>
           <History size={15} /> Audit Log
@@ -294,15 +311,18 @@ export default function AdminPage() {
               <div className="grid-2">
                 <div>
                   <label className="field-label">Scheme Name</label>
-                  <input className="input" required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+                  <input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+                  {schemeFieldErrors.name && <div style={{ color: 'var(--danger)', fontSize: '0.84rem', marginTop: 4 }}>{schemeFieldErrors.name}</div>}
                 </div>
                 <div>
                   <label className="field-label">Category</label>
-                  <input className="input" required value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} />
+                  <input className="input" value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} />
+                  {schemeFieldErrors.category && <div style={{ color: 'var(--danger)', fontSize: '0.84rem', marginTop: 4 }}>{schemeFieldErrors.category}</div>}
                 </div>
                 <div>
                   <label className="field-label">Benefit Summary</label>
-                  <input className="input" required value={editing.benefit_summary} onChange={(e) => setEditing({ ...editing, benefit_summary: e.target.value })} />
+                  <input className="input" value={editing.benefit_summary} onChange={(e) => setEditing({ ...editing, benefit_summary: e.target.value })} />
+                  {schemeFieldErrors.benefit_summary && <div style={{ color: 'var(--danger)', fontSize: '0.84rem', marginTop: 4 }}>{schemeFieldErrors.benefit_summary}</div>}
                 </div>
                 <div>
                   <label className="field-label">Benefit Type</label>
@@ -402,7 +422,9 @@ export default function AdminPage() {
               </div>
 
               <div style={{ display: 'flex', gap: 10 }}>
-                <button type="submit" className="btn btn-primary">Save Scheme</button>
+                <button type="submit" className="btn btn-primary" disabled={savingScheme}>
+                  {savingScheme ? 'Saving...' : 'Save Scheme'}
+                </button>
                 <button type="button" className="btn btn-secondary" onClick={() => setPreviewMode(!previewMode)}>
                   {previewMode ? 'Hide Preview' : 'Preview Draft'}
                 </button>
@@ -500,7 +522,7 @@ export default function AdminPage() {
                       </button>
                     )}
                     {user.role === 'admin' && s.review_status !== 'archived' && (
-                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleArchive(s.id)}>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleArchive(s.id, s.name_en || s.name)}>
                         <Archive size={15} /> Archive
                       </button>
                     )}
@@ -654,6 +676,8 @@ export default function AdminPage() {
                           type="button"
                           className="btn btn-secondary btn-sm"
                           onClick={async () => {
+                            const action = u.is_active ? 'Suspend' : 'Activate';
+                            if (!window.confirm(`${action} account "${u.name}" (${u.email || u.phone || 'no contact'})?`)) return;
                             setErr('');
                             await api.adminUpdateUserStatus(u.id, !u.is_active);
                             setMsg(`${u.is_active ? 'Suspended' : 'Activated'} ${u.name}.`);
