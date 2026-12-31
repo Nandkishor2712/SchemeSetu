@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Linkedin } from 'lucide-react';
 import nandkishorImg from '../assets/team/nandkishor.jpg';
 import surajImg from '../assets/team/suraj.jpg';
@@ -69,7 +70,12 @@ export default function Footer() {
             </a>
           ))}
         </div>
-        <span className="site-footer-bottom">SchemeSetu · Guidance Only</span>
+        <span className="site-footer-bottom">
+          SchemeSetu · Guidance Only ·{' '}
+          <Link to="/help#feedback" style={{ color: '#2dd4bf', textDecoration: 'underline' }}>
+            Give Feedback
+          </Link>
+        </span>
       </div>
     </footer>
   );

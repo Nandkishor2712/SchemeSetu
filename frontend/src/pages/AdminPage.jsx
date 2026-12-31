@@ -523,7 +523,14 @@ export default function AdminPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                   <div>
                     <span className={`badge ${f.status === 'open' ? 'badge-warning' : 'badge-success'}`}>{f.status}</span>{' '}
-                    <strong>{f.issue_type}</strong> {f.scheme_id ? `on ${f.scheme_id}` : ''}
+                    <span className="badge badge-neutral">
+                      {f.issue_type === 'suggestion'
+                        ? 'Suggestion / New Scheme'
+                        : f.issue_type === 'general_feedback'
+                        ? 'General Feedback'
+                        : f.issue_type}
+                    </span>{' '}
+                    {f.scheme_id ? `on ${f.scheme_id}` : '(General / Help Page)'}
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     {f.status === 'open' && (

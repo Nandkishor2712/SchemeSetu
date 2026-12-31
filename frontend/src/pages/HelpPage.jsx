@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { HelpCircle, Phone, Eye, Type, ExternalLink, Bot } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { HelpCircle, Phone, Eye, Type, ExternalLink, Bot, MessageSquare, Send } from 'lucide-react';
+import { api } from '../api';
 import { useApp } from '../context/AppContext';
 import ChatbotDrawer from '../components/ChatbotDrawer';
 
@@ -12,16 +14,60 @@ const GLOSSARY = [
 ];
 
 export default function HelpPage() {
-  const { t, highContrast, setHighContrast, largeText, setLargeText, lowBandwidth, setLowBandwidth } = useApp();
+  const { user, t, highContrast, setHighContrast, largeText, setLargeText, lowBandwidth, setLowBandwidth } = useApp();
+  const location = useLocation();
   const [chatOpen, setChatOpen] = useState(false);
+
+  useEffect(() => {
+    if (location.hash === '#feedback') {
+      document.getElementById('feedback')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [location.hash]);
+  const [issueType, setIssueType] = useState('suggestion');
+  const [feedbackDesc, setFeedbackDesc] = useState('');
+  const [reporterEmail, setReporterEmail] = useState('');
+  const [fbMsg, setFbMsg] = useState('');
+  const [fbErr, setFbErr] = useState('');
+  const [submittingFb, setSubmittingFb] = useState(false);
+
+  const handleFeedbackSubmit = async (e) => {
+    e.preventDefault();
+    setFbMsg('');
+    setFbErr('');
+    if (feedbackDesc.trim().length < 5) {
+      setFbErr('Feedback should be of minimum 5 letters.');
+      return;
+    }
+    setSubmittingFb(true);
+    try {
+      const res = await api.submitFeedback({
+        scheme_id: null,
+        issue_type: issueType,
+        description: feedbackDesc.trim(),
+        reporter_email: user?.email || user?.phone || reporterEmail.trim() || null,
+      });
+      setFbMsg(res.message || 'Thank you! Your feedback has been sent to our admins.');
+      setFeedbackDesc('');
+      setReporterEmail('');
+    } catch (err) {
+      setFbErr(err.message || 'Could not send feedback. Please try again.');
+    } finally {
+      setSubmittingFb(false);
+    }
+  };
 
   return (
     <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
         <h1 style={{ margin: 0 }}>{t('navHelp')}</h1>
-        <button type="button" className="btn btn-primary" onClick={() => setChatOpen(true)}>
-          <Bot size={18} /> Open AI Help Assistant
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <a href="#feedback" className="btn btn-secondary">
+            <MessageSquare size={18} /> Send Feedback
+          </a>
+          <button type="button" className="btn btn-primary" onClick={() => setChatOpen(true)}>
+            <Bot size={18} /> Open AI Help Assistant
+          </button>
+        </div>
       </div>
 
       <section className="card" style={{ marginBottom: 18 }}>
@@ -113,6 +159,76 @@ export default function HelpPage() {
           </li>
           <li>National Toll-Free Helpline for Scholarships (NSP): <strong>0120-6619540</strong></li>
         </ul>
+      </section>
+
+      <section id="feedback" className="card" style={{ marginTop: 18 }}>
+        <h2 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <MessageSquare size={20} /> Send Feedback to Admins
+        </h2>
+        <p style={{ color: 'var(--text-muted)', marginTop: 0 }}>
+          Found confusing wording, a missing scheme, or a bug? Send a message directly to the SchemeSetu admin &amp; review team.
+          {user && (
+            <> Sending as <strong>{user.name}</strong> ({user.email || user.phone}).</>
+          )}
+        </p>
+
+        {fbMsg && <div role="status" className="banner banner-success">{fbMsg}</div>}
+        {fbErr && <div role="alert" className="banner banner-error">{fbErr}</div>}
+
+        <form onSubmit={handleFeedbackSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div>
+            <label className="field-label" htmlFor="help-fb-type">Feedback Category</label>
+            <select
+              id="help-fb-type"
+              className="select"
+              value={issueType}
+              onChange={(e) => setIssueType(e.target.value)}
+            >
+              <option value="suggestion">Suggestion / Request a New Scheme</option>
+              <option value="general_feedback">General Feedback / Appreciation</option>
+              <option value="unclear">Confusing / Unclear Information</option>
+              <option value="incorrect">Incorrect Eligibility or Details</option>
+              <option value="outdated">Outdated Scheme / Deadline</option>
+              <option value="broken_link">Broken Link or Technical Bug</option>
+            </select>
+          </div>
+
+          {!user && (
+            <div>
+              <label className="field-label" htmlFor="help-fb-email">Your Email or Phone (optional)</label>
+              <input
+                id="help-fb-email"
+                type="text"
+                className="input"
+                placeholder="Optional — so admins know who sent this"
+                value={reporterEmail}
+                onChange={(e) => setReporterEmail(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="field-label" htmlFor="help-fb-desc">Your Message</label>
+            <textarea
+              id="help-fb-desc"
+              className="input"
+              rows={3}
+              required
+              placeholder="Describe the issue, missing scheme, or suggestion (minimum 5 letters)..."
+              value={feedbackDesc}
+              onChange={(e) => setFeedbackDesc(e.target.value)}
+            />
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
+              Minimum 5 letters required.
+            </div>
+          </div>
+
+          <div>
+            <button type="submit" className="btn btn-primary" disabled={submittingFb}>
+              <Send size={16} /> {submittingFb ? 'Sending...' : 'Send Feedback'}
+            </button>
+          </div>
+        </form>
       </section>
 
       <ChatbotDrawer open={chatOpen} onClose={() => setChatOpen(false)} />

@@ -95,16 +95,32 @@ export default function SchemeDetailPage() {
     setRiskResult(res);
   };
 
+  const [reportErr, setReportErr] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+
   const submitReport = async (e) => {
     e.preventDefault();
-    await api.submitFeedback({
-      scheme_id: id,
-      issue_type: issueType,
-      description: issueDesc,
-      reporter_email: user?.email || null,
-    });
-    setReportSent(true);
-    setIssueDesc('');
+    setReportSent(false);
+    setReportErr('');
+    if (issueDesc.trim().length < 5) {
+      setReportErr('Feedback should be of minimum 5 letters.');
+      return;
+    }
+    setReportSubmitting(true);
+    try {
+      await api.submitFeedback({
+        scheme_id: id,
+        issue_type: issueType,
+        description: issueDesc.trim(),
+        reporter_email: user?.email || user?.phone || null,
+      });
+      setReportSent(true);
+      setIssueDesc('');
+    } catch (err) {
+      setReportErr(err.message || 'Could not submit report. Please try again.');
+    } finally {
+      setReportSubmitting(false);
+    }
   };
 
   if (loading) return <div className="container"><p>Loading scheme details...</p></div>;
@@ -339,7 +355,8 @@ export default function SchemeDetailPage() {
         </button>
         {showReport && (
           <form onSubmit={submitReport} style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {reportSent && <div className="banner banner-success">Thank you! Report submitted to our reviewers.</div>}
+            {reportSent && <div role="status" className="banner banner-success">Report submitted! Thank you — our review team has received your feedback.</div>}
+            {reportErr && <div role="alert" className="banner banner-error">{reportErr}</div>}
             <div>
               <label className="field-label" htmlFor="issue-type">Issue type</label>
               <select id="issue-type" className="select" value={issueType} onChange={(e) => setIssueType(e.target.value)}>
@@ -357,11 +374,14 @@ export default function SchemeDetailPage() {
                 required
                 value={issueDesc}
                 onChange={(e) => setIssueDesc(e.target.value)}
-                placeholder="Describe what seems wrong or unclear..."
+                placeholder="Describe what seems wrong or unclear (minimum 5 letters)..."
               />
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                Minimum 5 letters required.
+              </div>
             </div>
-            <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }}>
-              Submit Report
+            <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }} disabled={reportSubmitting}>
+              {reportSubmitting ? 'Submitting...' : 'Submit Report'}
             </button>
           </form>
         )}
