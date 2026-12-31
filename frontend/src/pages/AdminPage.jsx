@@ -534,7 +534,16 @@ export default function AdminPage() {
                     )}
                   </div>
                 </div>
-                <p style={{ marginBottom: 0 }}>{f.description}</p>
+                <p style={{ marginBottom: 8 }}>{f.description}</p>
+                <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', paddingTop: 8, borderTop: '1px solid var(--border)' }}>
+                  <span>
+                    <strong>Reported by:</strong> {f.reporter_name || 'Guest User'}
+                  </span>
+                  <span className="badge badge-neutral">{f.reporter_role || 'guest'}</span>
+                  {f.reporter_email && <span>Email/Contact: {f.reporter_email}</span>}
+                  {f.reporter_phone && f.reporter_phone !== f.reporter_email && <span>Phone: {f.reporter_phone}</span>}
+                  {f.created_at && <span>Submitted: {new Date(f.created_at).toLocaleString()}</span>}
+                </div>
               </div>
             ))
           )}

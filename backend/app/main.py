@@ -666,12 +666,17 @@ def run_risk_check(payload: RiskCheckRequest, db: Session = Depends(get_db)):
 
 
 @app.post("/api/feedback")
-def submit_feedback(payload: FeedbackCreate, db: Session = Depends(get_db)):
+def submit_feedback(
+    payload: FeedbackCreate,
+    actor: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
+    contact = payload.reporter_email or (actor.email if actor and actor.email else (actor.phone if actor else None))
     report = FeedbackReport(
         scheme_id=payload.scheme_id,
         issue_type=payload.issue_type,
         description=payload.description.strip(),
-        reporter_email=payload.reporter_email,
+        reporter_email=contact,
         status="open",
     )
     db.add(report)
@@ -1087,21 +1092,36 @@ def admin_archive_scheme(
 @app.get("/api/admin/feedback")
 def admin_list_feedback(actor: User = Depends(require_admin_or_reviewer), db: Session = Depends(get_db)):
     reports = db.query(FeedbackReport).order_by(FeedbackReport.created_at.desc()).all()
-    return {
-        "reports": [
+    contacts = {r.reporter_email for r in reports if r.reporter_email}
+    users_by_contact = {}
+    if contacts:
+        matched_users = db.query(User).filter(
+            or_(User.email.in_(contacts), User.phone.in_(contacts))
+        ).all()
+        for u in matched_users:
+            if u.email:
+                users_by_contact[u.email] = u
+            if u.phone:
+                users_by_contact[u.phone] = u
+    serialized = []
+    for r in reports:
+        u = users_by_contact.get(r.reporter_email) if r.reporter_email else None
+        serialized.append(
             {
                 "id": r.id,
                 "scheme_id": r.scheme_id,
                 "issue_type": r.issue_type,
                 "description": r.description,
                 "reporter_email": r.reporter_email,
+                "reporter_name": u.name if u else None,
+                "reporter_phone": u.phone if u else None,
+                "reporter_role": u.role if u else "guest",
                 "status": r.status,
                 "admin_note": r.admin_note,
                 "created_at": r.created_at.isoformat() if r.created_at else "",
             }
-            for r in reports
-        ]
-    }
+        )
+    return {"reports": serialized}
 
 
 @app.patch("/api/admin/feedback/{report_id}")
